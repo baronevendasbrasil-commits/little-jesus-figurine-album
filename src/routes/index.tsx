@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import type { SubmitEvent } from "react";
 import { DonationDialog } from "@/components/donation-checkout";
 import {
   ArrowRight,
@@ -16,7 +17,11 @@ import {
   Leaf,
   Copy,
   MessageCircle,
+  Mail,
+  ListChecks,
+  BadgeCheck,
 } from "lucide-react";
+import { FacebookMark } from "@/components/facebook-mark";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,8 +36,10 @@ import {
   donorCountLabel,
   formatMoney,
   progressPercent,
+  remainingAmount,
   validDonationAmount,
 } from "@/lib/campaign";
+import { emailShareUrl, facebookShareUrl, whatsAppShareUrl } from "@/lib/share";
 import { demonstrationSupporters, supporters } from "@/lib/supporters";
 import { DonationNotifications, SupportFeed } from "@/components/support-feed";
 
@@ -68,6 +75,11 @@ function CampaignPage() {
   const [error, setError] = useState("");
   const raised = campaign.raised;
   const percentage = progressPercent(raised, campaign.goal);
+  const missing = remainingAmount(raised, campaign.goal);
+
+  function chosenAmount(): number {
+    return customAmount === "" ? amount : Number(customAmount.replace(",", "."));
+  }
 
   function selectAmount(value: number): void {
     setAmount(value);
@@ -75,7 +87,7 @@ function CampaignPage() {
     setError("");
   }
   function openDonation(): void {
-    const selected = customAmount === "" ? amount : Number(customAmount.replace(",", "."));
+    const selected = chosenAmount();
     if (!validDonationAmount(selected)) {
       setError("Escolha um montante entre 0,01 € e 50 000,00 €, com até duas casas decimais.");
       return;
@@ -83,6 +95,10 @@ function CampaignPage() {
     setAmount(selected);
     setError("");
     setDonationOpen(true);
+  }
+  function submitAmount(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    openDonation();
   }
   function openShare(): void {
     setShareUrl(window.location.href.split("#")[0] ?? window.location.origin);
@@ -189,6 +205,7 @@ function CampaignPage() {
               <nav className="section-tabs" aria-label="Sobre a campanha">
                 <a href="#historia">A história do Guilherme</a>
                 <a href="#transparencia">Destino da sua ajuda</a>
+                <a href="#perguntas">Perguntas frequentes</a>
               </nav>
               <section id="historia" className="story-copy">
                 <div className="eyebrow mb-3">
@@ -247,6 +264,10 @@ function CampaignPage() {
                 <span className="text-muted-foreground">Cada gesto conta</span>
               </div>
               <p className="text-[10px] text-muted-foreground mt-3">
+                Faltam <strong className="text-foreground">{formatMoney(missing)}</strong> para
+                chegar ao objetivo.
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-2">
                 Montante inicial configurado: {formatMoney(campaign.raised)}. Não corresponde a
                 pagamentos confirmados em euros.
               </p>
@@ -256,48 +277,60 @@ function CampaignPage() {
                   Escolha um valor para ajudar o Guilherme.
                 </p>
               </div>
-              <div className="donation-values mt-4">
-                {campaign.amounts.map((value) => (
-                  <Button
-                    key={value}
-                    variant={amount === value && customAmount === "" ? "amountSelected" : "amount"}
-                    aria-pressed={amount === value && customAmount === ""}
-                    onClick={() => {
-                      selectAmount(value);
-                    }}
-                  >
-                    {formatMoney(value)}
-                    {value === 30 && <Heart size={12} />}
-                  </Button>
-                ))}
-              </div>
-              <label className="block mt-3">
-                <span className="sr-only">Outro montante em euros</span>
-                <div className="flex items-center rounded-md border px-3 h-11 gap-2 focus-within:ring-1 focus-within:ring-primary">
-                  <span className="text-xs text-muted-foreground">€</span>
-                  <input
-                    className="w-full min-w-0 bg-transparent text-xs outline-none"
-                    type="text"
-                    inputMode="decimal"
-                    placeholder="Outro valor"
-                    value={customAmount}
-                    onChange={(event) => {
-                      setCustomAmount(event.target.value);
-                      setError("");
-                    }}
-                  />
+              <form onSubmit={submitAmount}>
+                <div className="donation-values mt-4">
+                  {campaign.amounts.map((value) => (
+                    <Button
+                      key={value}
+                      type="button"
+                      variant={
+                        amount === value && customAmount === "" ? "amountSelected" : "amount"
+                      }
+                      aria-pressed={amount === value && customAmount === ""}
+                      onClick={() => {
+                        selectAmount(value);
+                      }}
+                    >
+                      {formatMoney(value)}
+                      {value === 30 && <Heart size={12} />}
+                    </Button>
+                  ))}
                 </div>
-              </label>
-              {error !== "" && (
-                <p className="text-xs text-destructive mt-2" role="alert">
-                  {error}
-                </p>
-              )}
-              <Button onClick={openDonation} variant="donate" className="w-full mt-4 h-12">
-                <Heart size={17} /> FAZER O MEU DONATIVO <ArrowRight size={17} />
-              </Button>
+                <label className="block mt-3">
+                  <span className="sr-only">Outro montante em euros</span>
+                  <div className="flex items-center rounded-md border px-3 h-11 gap-2 focus-within:ring-1 focus-within:ring-primary">
+                    <span className="text-xs text-muted-foreground">€</span>
+                    <input
+                      className="w-full min-w-0 bg-transparent text-xs outline-none"
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="Outro valor"
+                      value={customAmount}
+                      onChange={(event) => {
+                        setCustomAmount(event.target.value);
+                        setError("");
+                      }}
+                    />
+                  </div>
+                </label>
+                {error !== "" && (
+                  <p className="text-xs text-destructive mt-2" role="alert">
+                    {error}
+                  </p>
+                )}
+                <Button type="submit" variant="donate" className="w-full mt-4 h-12">
+                  <Heart size={17} />
+                  {validDonationAmount(chosenAmount())
+                    ? `DOAR ${formatMoney(chosenAmount()).toUpperCase()}`
+                    : "FAZER O MEU DONATIVO"}{" "}
+                  <ArrowRight size={17} />
+                </Button>
+              </form>
               <p className="flex justify-center items-center gap-1.5 text-[10px] text-muted-foreground mt-3">
                 <ShieldCheck size={12} /> MB WAY e Multibanco · Broski
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-1.5 text-center">
+                Pagamento processado de forma segura. Não são pedidos nem guardados dados de cartão.
               </p>
               <Button variant="outline" onClick={openShare} className="w-full mt-5 h-10 text-xs">
                 <Share2 size={14} /> Partilhar a campanha
@@ -361,6 +394,103 @@ function CampaignPage() {
                 ))}
               </div>
             </div>
+          </div>
+        </section>
+        <section id="como-funciona" className="section-band border-t">
+          <div className="container-campaign">
+            <div className="eyebrow mb-3">
+              <ListChecks size={15} /> Simples e seguro
+            </div>
+            <h2 className="section-title">Como funciona o seu donativo</h2>
+            <ol className="how-steps mt-7">
+              <li>
+                <span className="how-steps__num">1</span>
+                <div>
+                  <h3>Escolha o valor</h3>
+                  <p>
+                    Selecione um dos montantes ou escreva o valor que quiser. Pode contribuir a
+                    partir de 0,01 €.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="how-steps__num">2</span>
+                <div>
+                  <h3>Pague como preferir</h3>
+                  <p>
+                    MB WAY no telemóvel ou Multibanco com entidade e referência. Não são pedidos
+                    dados de cartão.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="how-steps__num">3</span>
+                <div>
+                  <h3>Veja a confirmação</h3>
+                  <p>
+                    No MB WAY confirma na aplicação. No Multibanco, a confirmação chega após o
+                    pagamento, dentro da validade indicada.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </section>
+        <section id="perguntas" className="section-band border-t">
+          <div className="container-campaign">
+            <div className="eyebrow mb-3">
+              <BadgeCheck size={15} /> Para tirar dúvidas
+            </div>
+            <h2 className="section-title">Perguntas frequentes</h2>
+            <div className="faq mt-6">
+              <details>
+                <summary>Para onde vai o meu donativo?</summary>
+                <p>
+                  Para as necessidades do tratamento do Guilherme: medicamentos, pensos especiais,
+                  materiais de cuidado diário e outras despesas comprovadas pela família.
+                </p>
+              </details>
+              <details>
+                <summary>Que formas de pagamento existem?</summary>
+                <p>
+                  MB WAY e Multibanco. O pagamento é processado de forma segura e não são guardados
+                  dados de cartão.
+                </p>
+              </details>
+              <details>
+                <summary>Posso escolher qualquer valor?</summary>
+                <p>
+                  Sim. Pode contribuir a partir de 0,01 € e até 50 000,00 €. Não existe um montante
+                  mínimo: o que puder já ajuda.
+                </p>
+              </details>
+              <details>
+                <summary>O meu nome aparece no site?</summary>
+                <p>
+                  Não. O nome e o e-mail servem apenas para processar o donativo e não são
+                  publicados. O mural mostra apenas mensagens autorizadas.
+                </p>
+              </details>
+              <details>
+                <summary>Quando fica confirmado o donativo?</summary>
+                <p>
+                  No MB WAY, a confirmação aparece logo depois de aceitar na aplicação. No
+                  Multibanco, o donativo é confirmado depois do pagamento, dentro da validade
+                  indicada.
+                </p>
+              </details>
+              <details>
+                <summary>Posso pagar com cartão ou fazer um donativo mensal?</summary>
+                <p>
+                  Neste momento estão disponíveis apenas MB WAY e Multibanco, com pagamento único.
+                </p>
+              </details>
+            </div>
+            <p className="text-xs mt-5">
+              <a className="text-primary underline underline-offset-4" href="/privacidade">
+                Ver a política de privacidade
+              </a>
+            </p>
           </div>
         </section>
         <section className="section-band border-t">
@@ -457,13 +587,31 @@ function CampaignPage() {
             {copied ? <Check /> : <Copy />}
             {copied ? "Ligação copiada!" : "Copiar ligação da campanha"}
           </Button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Button asChild variant="outline">
+              <a
+                href={whatsAppShareUrl(shareUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs"
+              >
+                <MessageCircle /> WhatsApp
+              </a>
+            </Button>
+            <Button asChild variant="outline">
+              <a
+                href={facebookShareUrl(shareUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs"
+              >
+                <FacebookMark /> Facebook
+              </a>
+            </Button>
+          </div>
           <Button asChild variant="outline">
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(`Vamos juntos ajudar o Guilherme! Conheça esta corrente de amor: ${shareUrl}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MessageCircle /> Partilhar no WhatsApp
+            <a href={emailShareUrl(shareUrl)} className="text-xs">
+              <Mail /> Partilhar por e-mail
             </a>
           </Button>
         </DialogContent>

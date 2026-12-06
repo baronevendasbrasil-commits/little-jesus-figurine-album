@@ -7,6 +7,12 @@
 - [x] Verificar navegação, partilha e apresentação em computador e telemóvel.
 - [x] Receber documentação Broski e guardar as credenciais de forma segura.
 
+## Aprimorar a campanha
+- [x] Mostrar quanto falta para o objetivo e repetir o valor escolhido no botão de donativo.
+- [x] Explicar o processo em três passos e responder às dúvidas mais frequentes.
+- [x] Acrescentar partilha por Facebook e por e-mail além do WhatsApp.
+- [x] Manter o código de divulgação ligado só depois da verificação de região e privacidade.
+
 ## Pagamentos Broski
 - [x] Implementar formulário MB WAY e Multibanco com validação no servidor.
 - [x] Guardar donativos privados e processar notificações assinadas sem duplicações.

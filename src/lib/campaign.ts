@@ -33,6 +33,12 @@ export function progressPercent(raised: number, goal: number): number {
   return Math.min(100, Math.max(0, Math.round((raised / goal) * 100)));
 }
 
+// Falta para o objetivo, a partir dos montantes configurados.
+// Nunca negativo: se a meta for ultrapassada, mostra 0,00 €.
+export function remainingAmount(raised: number, goal: number): number {
+  return Math.max(0, goal - raised);
+}
+
 export function donorCountLabel(count: number): string {
   const formatted = new Intl.NumberFormat("pt-PT").format(count);
   return `Mais de ${formatted} pessoas já fizeram o seu donativo`;

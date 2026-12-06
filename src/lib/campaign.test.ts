@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { campaign, formatMoney, progressPercent, validDonationAmount } from "./campaign";
+import {
+  campaign,
+  formatMoney,
+  progressPercent,
+  remainingAmount,
+  validDonationAmount,
+} from "./campaign";
 
 describe("Regras dos donativos", () => {
   it("apresenta euros com a formatação de Portugal", () => {
@@ -26,5 +32,10 @@ describe("Regras dos donativos", () => {
     expect(campaign.goal).toBe(50_000);
     expect(campaign.raised).toBe(8500);
     expect(progressPercent(campaign.raised, campaign.goal)).toBe(17);
+  });
+  it("mostra quanto falta para o objetivo sem valores negativos", () => {
+    expect(remainingAmount(8500, 50_000)).toBe(41_500);
+    expect(remainingAmount(50_000, 50_000)).toBe(0);
+    expect(remainingAmount(60_000, 50_000)).toBe(0);
   });
 });
