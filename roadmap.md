@@ -5,10 +5,14 @@
 - [x] Remover recompensas, produtos, entregas e o pagamento antigo.
 - [x] Manter a escolha de valor e mostrar que os pagamentos ainda não estão disponíveis.
 - [x] Verificar navegação, partilha e apresentação em computador e telemóvel.
-- [ ] Integrar o novo serviço de pagamentos: aguarda documentação e credenciais numa próxima etapa.
+- [x] Receber documentação Broski e guardar as credenciais de forma segura.
 
 ## Pagamentos Broski
-- [ ] Implementar formulário MB WAY e Multibanco com validação no servidor.
-- [ ] Guardar donativos privados e processar notificações assinadas sem duplicações.
-- [ ] Verificar criação, estados e experiência em telemóvel e computador.
-- [ ] Ativar credenciais e webhook: aguarda confirmação de quem emitiu a chave e segredo da Broski.
+- [x] Implementar formulário MB WAY e Multibanco com validação no servidor.
+- [x] Guardar donativos privados e processar notificações assinadas sem duplicações.
+- [x] Verificar criação Multibanco real, recuperação, cópia e repetição sem duplicações; assinatura, recusas e expiração testadas sem guardar confirmações fictícias.
+- [x] Guardar BROSKI_SECRET_KEY e BROSKI_WEBHOOK_SECRET; verificar notificações assinadas e rejeitar corpo alterado.
+
+- [ ] Enviar dados Multibanco por e-mail de todosporguilherme.site: aguarda verificação do domínio de envio.
+- [ ] Testar MB WAY real: aguarda número autorizado do utilizador.
+- [ ] Confirmar receção de notificações no site publicado: aguarda publicação e cadastro do endereço no painel Broski.

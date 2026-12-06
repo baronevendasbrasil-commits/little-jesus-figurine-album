@@ -227,6 +227,12 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
       } else {
         setError(outcome.message);
         setRetryAt(Date.now() + outcome.retryAfter * 1000);
+        if (!outcome.retrySame) {
+          sessionStorage.removeItem(storageKey);
+          pendingInput.current = null;
+          setDonation(null);
+          setRecovering(false);
+        }
       }
     } catch {
       setError("Aguarde antes de tentar recuperar o mesmo pedido.");

@@ -15,6 +15,13 @@
       "when": 1796597821269,
       "tag": "0001_broski_exact_replay",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796598311275,
+      "tag": "0002_broski_retry_safety",
+      "breakpoints": true
     }
   ]
 }

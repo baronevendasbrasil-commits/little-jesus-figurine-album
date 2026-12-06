@@ -21,6 +21,9 @@ export type Database = {
           amount_refunded: number
           confirmed_at: string | null
           created_at: string
+          creation_attempts: number
+          creation_error: string | null
+          creation_retryable: boolean
           currency: string
           donor_email: string
           donor_name: string
@@ -33,6 +36,7 @@ export type Database = {
           request_body: string | null
           request_hash: string
           request_payload: NonNullable<Json>
+          retry_until: string | null
           status: string
         }
         ComputedFields: never
@@ -42,6 +46,9 @@ export type Database = {
           amount_refunded?: number
           confirmed_at?: string | null
           created_at?: string
+          creation_attempts?: number
+          creation_error?: string | null
+          creation_retryable?: boolean
           currency?: string
           donor_email: string
           donor_name: string
@@ -54,6 +61,7 @@ export type Database = {
           request_body?: string | null
           request_hash: string
           request_payload: NonNullable<Json>
+          retry_until?: string | null
           status?: string
         }
         Update: {
@@ -62,6 +70,9 @@ export type Database = {
           amount_refunded?: number
           confirmed_at?: string | null
           created_at?: string
+          creation_attempts?: number
+          creation_error?: string | null
+          creation_retryable?: boolean
           currency?: string
           donor_email?: string
           donor_name?: string
@@ -74,6 +85,7 @@ export type Database = {
           request_body?: string | null
           request_hash?: string
           request_payload?: NonNullable<Json>
+          retry_until?: string | null
           status?: string
         }
         Relationships: []

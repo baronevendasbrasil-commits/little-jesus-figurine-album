@@ -59,10 +59,18 @@ them unused.
 
 - Keep the campaign as one scrolling index page with in-page navigation to preserve its existing layout.
 - Keep donation amount validation and monetary formatting in the browser-safe campaign module with concrete tests, so future payment integrations share the same rules.
-- Keep the donation selection dialog presentation-only until a new provider is supplied; never create charges or simulate confirmed donations.
+- Keep Broski calls in server-only helpers, with schema-validated guest inputs and hashed per-order capability tokens; private donor data must never be returned by public reads.
 - Do not aggregate historical provider orders into the current currency; configured initial amounts are explicitly unverified.
 - Preserve existing private historical orders without reading them in the donation draft, so migration cannot reinterpret past transactions.
 
 ## Advertising
 
 - Load the existing attribution tag only after hydration and a fail-closed region/privacy check; attribution never proves payment.
+
+## Broski payments
+
+- Persist exact request bytes before calling Broski and reuse the same idempotency key for ambiguous outcomes, preventing duplicate charges.
+- Verify raw-body HMAC signatures with Web Crypto and a five-minute timestamp window; apply events atomically with deduplication and terminal-state protection.
+- Poll only local order status for MB WAY; Multibanco displays a final voucher without polling, respecting its returned expiry.
+- Keep the payment API key and webhook signing secret separate and server-only; no browser calls to the provider.
+- Keep new EUR donations separate from historical provider orders to prevent currency reinterpretation.

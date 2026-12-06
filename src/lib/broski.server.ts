@@ -17,8 +17,7 @@ export const hashDonationToken = createServerOnlyFn(async (token: string): Promi
 });
 
 export const broskiReady = createServerOnlyFn((): boolean => {
-  // The owner confirmed that this existing secret was issued by Broski, not Stripe.
-  const key = process.env["BROSKI_SECRET_KEY"] ?? process.env["STRIPE_LIVE_API_KEY"];
+  const key = process.env["BROSKI_SECRET_KEY"];
   return key !== undefined && process.env["BROSKI_WEBHOOK_SECRET"] !== undefined;
 });
 
@@ -78,7 +77,7 @@ function paymentError(code: string): string {
 export const createDonation = createServerOnlyFn(
   async (input: DonationInput): Promise<DonationOutcome> => {
     const data = donationSchema.parse(input);
-    const key = process.env["BROSKI_SECRET_KEY"] ?? process.env["STRIPE_LIVE_API_KEY"];
+    const key = process.env["BROSKI_SECRET_KEY"];
     if (key === undefined || !broskiReady()) {
       return {
         ok: false,
@@ -92,7 +91,9 @@ export const createDonation = createServerOnlyFn(
     const requestHash = await hashDonationToken(JSON.stringify(data));
     const previous = await supabaseAdmin
       .from("broski_donations")
-      .select("request_hash,request_payload,request_body,provider_id,created_at")
+      .select(
+        "request_hash,request_payload,request_body,provider_id,created_at,retry_until,creation_error,creation_retryable,creation_attempts",
+      )
       .eq("access_hash", accessHash)
       .maybeSingle();
     if (previous.error !== null) {
@@ -130,6 +131,18 @@ export const createDonation = createServerOnlyFn(
       if (previous.data.provider_id !== null) {
         return { ok: true, donation: await readDonation(data.token) };
       }
+      const remaining =
+        previous.data.retry_until === null
+          ? 0
+          : Math.max(0, Math.ceil((Date.parse(previous.data.retry_until) - Date.now()) / 1000));
+      if (!previous.data.creation_retryable || remaining > 0) {
+        return {
+          ok: false,
+          message: paymentError(previous.data.creation_error ?? "unknown"),
+          retryAfter: remaining,
+          retrySame: previous.data.creation_retryable,
+        };
+      }
       if (Date.now() - Date.parse(previous.data.created_at) > 23 * 60 * 60 * 1000) {
         return {
           ok: false,
@@ -140,6 +153,14 @@ export const createDonation = createServerOnlyFn(
         };
       }
       payload = previous.data.request_body ?? JSON.stringify(previous.data.request_payload);
+    }
+    const attempts = (previous.data?.creation_attempts ?? 0) + 1;
+    const attempting = await supabaseAdmin
+      .from("broski_donations")
+      .update({ creation_attempts: attempts })
+      .eq("access_hash", accessHash);
+    if (attempting.error !== null) {
+      throw new Error("Não foi possível preparar o pagamento.");
     }
     let response: Response;
     try {
@@ -169,13 +190,27 @@ export const createDonation = createServerOnlyFn(
       const code = error.success ? error.data.error.code : "unknown";
       const retrySame =
         ["rate_limited", "mbway_pending_for_phone", "mbway_temporarily_blocked"].includes(code) ||
-        response.status >= 500;
+        response.status >= 500 ||
+        (response.status >= 300 && response.status < 400);
+      const retryAfter = error.success
+        ? (error.data.error.retry_after_seconds ??
+          (response.status === 429 ? Math.min(300, 5 * 2 ** attempts) : 0))
+        : 5;
+      const rejected = await supabaseAdmin
+        .from("broski_donations")
+        .update({
+          creation_error: code,
+          creation_retryable: retrySame,
+          retry_until: new Date(Date.now() + retryAfter * 1000).toISOString(),
+        })
+        .eq("access_hash", accessHash);
+      if (rejected.error !== null) {
+        throw new Error("O pedido necessita de verificação. Não inicie outra cobrança.");
+      }
       return {
         ok: false,
         message: paymentError(code),
-        retryAfter: error.success
-          ? (error.data.error.retry_after_seconds ?? (response.status === 429 ? 30 : 0))
-          : 5,
+        retryAfter,
         retrySame,
       };
     }

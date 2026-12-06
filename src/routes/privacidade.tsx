@@ -33,10 +33,11 @@ function PrivacyPage() {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Donativos</h2>
         <p>
-          Os pagamentos ainda não estão disponíveis. A escolha do montante não efetua uma cobrança
-          nem regista um donativo. Nesta fase, não recolhemos dados pessoais para pagamentos. Quando
-          os pagamentos forem disponibilizados, esta página será atualizada com as informações sobre
-          o tratamento dos dados.
+          O nome e o endereço de e-mail são utilizados para criar e registar o seu donativo. Para MB
+          WAY, o número de telemóvel é enviado à Broski para iniciar o pagamento. Não solicitamos
+          NIF nem morada. Os dados de pagamento são tratados pela Broski e os pedidos ficam
+          guardados de forma privada. O nome e o e-mail não são publicados no mural. Um donativo só
+          é confirmado após a confirmação segura do pagamento.
         </p>
       </section>
       <section className="space-y-3">

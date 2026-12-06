@@ -297,7 +297,7 @@ function CampaignPage() {
                 <Heart size={17} /> FAZER O MEU DONATIVO <ArrowRight size={17} />
               </Button>
               <p className="flex justify-center items-center gap-1.5 text-[10px] text-muted-foreground mt-3">
-                <ShieldCheck size={12} /> Pagamentos temporariamente indisponíveis
+                <ShieldCheck size={12} /> MB WAY e Multibanco · Broski
               </p>
               <Button variant="outline" onClick={openShare} className="w-full mt-5 h-10 text-xs">
                 <Share2 size={14} /> Partilhar a campanha

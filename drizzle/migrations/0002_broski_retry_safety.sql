@@ -1,0 +1,1 @@
+ALTER TABLE public.broski_donations ADD COLUMN retry_until timestamptz, ADD COLUMN creation_error text, ADD COLUMN creation_retryable boolean NOT NULL DEFAULT true, ADD COLUMN creation_attempts integer NOT NULL DEFAULT 0;
