@@ -8,6 +8,13 @@
       "when": 1796597220667,
       "tag": "0000_broski_private_donations",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796597821269,
+      "tag": "0001_broski_exact_replay",
+      "breakpoints": true
     }
   ]
 }

@@ -30,6 +30,7 @@ export type Database = {
           method: string
           multibanco: Json | null
           provider_id: string | null
+          request_body: string | null
           request_hash: string
           request_payload: NonNullable<Json>
           status: string
@@ -50,6 +51,7 @@ export type Database = {
           method: string
           multibanco?: Json | null
           provider_id?: string | null
+          request_body?: string | null
           request_hash: string
           request_payload: NonNullable<Json>
           status?: string
@@ -69,6 +71,7 @@ export type Database = {
           method?: string
           multibanco?: Json | null
           provider_id?: string | null
+          request_body?: string | null
           request_hash?: string
           request_payload?: NonNullable<Json>
           status?: string
