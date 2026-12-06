@@ -12,6 +12,8 @@
 - [x] Explicar o processo em três passos e responder às dúvidas mais frequentes.
 - [x] Acrescentar partilha por Facebook e por e-mail além do WhatsApp.
 - [x] Manter o código de divulgação ligado só depois da verificação de região e privacidade.
+- [x] Conservar os cinco parâmetros UTM durante a navegação e associá-los ao registo privado do donativo.
+- [x] Manter Pixel, Purchase e envio de conversões desligados por se tratar de saúde de uma criança; medir cliques e impressões na própria plataforma de anúncios.
 
 ## Pagamentos Broski
 - [x] Implementar formulário MB WAY e Multibanco com validação no servidor.

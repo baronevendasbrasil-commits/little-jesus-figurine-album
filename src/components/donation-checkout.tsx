@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatMoney } from "@/lib/campaign";
+import { readAttribution } from "@/lib/attribution";
 import { donationSchema, donationStatusLabel, normalizePhone } from "@/lib/broski";
 import type { DonationInput, DonationResult } from "@/lib/broski";
 import {
@@ -189,6 +190,10 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
     };
     if (method === "mbway") {
       input.phone = normalizePhone(phone);
+    }
+    const attribution = readAttribution();
+    if (attribution !== undefined) {
+      input.attribution = attribution;
     }
     const parsed = donationSchema.safeParse(input);
     if (!parsed.success) {

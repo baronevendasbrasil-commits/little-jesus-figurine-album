@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { validDonationAmount } from "./campaign";
+import { attributionSchema } from "./attribution";
 
 export const methodSchema = z.enum(["mbway", "multibanco"]);
 export const statusSchema = z.enum([
@@ -28,6 +29,7 @@ export const donationSchema = z
     email: z.email("Indique um endereço de e-mail válido.").max(254),
     method: methodSchema,
     phone: z.string().max(20).transform(normalizePhone).optional(),
+    attribution: attributionSchema.optional(),
   })
   .superRefine((data, context) => {
     if (data.method === "mbway") {

@@ -115,6 +115,11 @@ export const createDonation = createServerOnlyFn(
         amount_cents: Math.round(data.amount * 100),
         method: data.method,
         external_reference: reference,
+        utm_source: data.attribution?.utm_source ?? null,
+        utm_medium: data.attribution?.utm_medium ?? null,
+        utm_campaign: data.attribution?.utm_campaign ?? null,
+        utm_content: data.attribution?.utm_content ?? null,
+        utm_term: data.attribution?.utm_term ?? null,
       });
       if (inserted.error !== null) {
         return {
@@ -255,27 +260,35 @@ export const createDonation = createServerOnlyFn(
 
 export const resumeDonation = createServerOnlyFn(
   async (token: string): Promise<DonationOutcome> => {
-    const saved = await readDonation(token);
-    if (saved.status !== "creating") {
-      return { ok: true, donation: saved };
+    const current = await readDonation(token);
+    if (current.status !== "creating") {
+      return { ok: true, donation: current };
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const result = await supabaseAdmin
       .from("broski_donations")
-      .select("request_payload")
+      .select("request_payload,utm_source,utm_medium,utm_campaign,utm_content,utm_term")
       .eq("access_hash", await hashDonationToken(token))
       .single();
     if (result.error !== null) {
       throw new Error("Não foi possível recuperar este pedido.");
     }
-    const payload = z
+    const saved = z
       .object({
-        amount: z.number(),
-        method: z.enum(["mbway", "multibanco"]),
-        phone: z.string().optional(),
-        customer: z.object({ name: z.string(), email: z.string() }),
+        request_payload: z.object({
+          amount: z.number(),
+          method: z.enum(["mbway", "multibanco"]),
+          phone: z.string().optional(),
+          customer: z.object({ name: z.string(), email: z.string() }),
+        }),
+        utm_source: z.string().nullable(),
+        utm_medium: z.string().nullable(),
+        utm_campaign: z.string().nullable(),
+        utm_content: z.string().nullable(),
+        utm_term: z.string().nullable(),
       })
-      .parse(result.data.request_payload);
+      .parse(result.data);
+    const payload = saved.request_payload;
     const input: DonationInput = {
       token,
       amount: payload.amount / 100,
@@ -285,6 +298,25 @@ export const resumeDonation = createServerOnlyFn(
     };
     if (payload.phone !== undefined) {
       input.phone = payload.phone;
+    }
+    const attribution: NonNullable<DonationInput["attribution"]> = {};
+    if (saved.utm_source !== null) {
+      attribution.utm_source = saved.utm_source;
+    }
+    if (saved.utm_medium !== null) {
+      attribution.utm_medium = saved.utm_medium;
+    }
+    if (saved.utm_campaign !== null) {
+      attribution.utm_campaign = saved.utm_campaign;
+    }
+    if (saved.utm_content !== null) {
+      attribution.utm_content = saved.utm_content;
+    }
+    if (saved.utm_term !== null) {
+      attribution.utm_term = saved.utm_term;
+    }
+    if (Object.keys(attribution).length > 0) {
+      input.attribution = attribution;
     }
     return createDonation(donationSchema.parse(input));
   },

@@ -1,4 +1,5 @@
 import { canTrack } from "./consent";
+import { captureAttribution } from "./attribution";
 
 let installation: Promise<void> | undefined;
 
@@ -6,6 +7,7 @@ async function install(): Promise<void> {
   if (!(await canTrack()) || document.querySelector("script[data-campaign-utmify]") !== null) {
     return;
   }
+  captureAttribution();
   const script = document.createElement("script");
   script.src = "https://cdn.utmify.com.br/scripts/utms/latest.js";
   script.async = true;

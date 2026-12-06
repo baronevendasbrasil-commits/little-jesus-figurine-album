@@ -38,6 +38,11 @@ export type Database = {
           request_payload: NonNullable<Json>
           retry_until: string | null
           status: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
         }
         ComputedFields: never
         Insert: {
@@ -63,6 +68,11 @@ export type Database = {
           request_payload: NonNullable<Json>
           retry_until?: string | null
           status?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Update: {
           access_hash?: string
@@ -87,6 +97,11 @@ export type Database = {
           request_payload?: NonNullable<Json>
           retry_until?: string | null
           status?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Relationships: []
       }

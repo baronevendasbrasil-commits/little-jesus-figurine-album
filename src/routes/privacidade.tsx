@@ -46,7 +46,10 @@ function PrivacyPage() {
           Utilizamos a Utmify para conservar parâmetros de origem de anúncios, como campanha,
           conteúdo e identificadores de clique, no armazenamento do navegador por até sete dias e
           acrescentá-los às ligações e formulários. Isto permite relacionar visitas à publicidade. O
-          script não confirma pagamentos nem regista vendas por si só.
+          script não confirma pagamentos nem regista vendas por si só. Quando este rastreio está
+          ativo, os cinco parâmetros UTM também ficam associados ao pedido nos registos privados da
+          campanha, para sabermos que divulgação trouxe o donativo. Não enviamos estes donativos à
+          Meta nem à Utmify.
         </p>
         <p>
           O rastreio publicitário fica desativado na União Europeia e no Espaço Económico Europeu,
