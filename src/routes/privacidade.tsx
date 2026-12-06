@@ -9,12 +9,12 @@ export const Route = createFileRoute("/privacidade")({
       {
         name: "description",
         content:
-          "Uso dos dados de doação e das informações de origem de anúncios na campanha Todos pelo Guilherme.",
+          "Privacidade dos donativos e das informações de origem dos anúncios na campanha Todos pelo Guilherme.",
       },
       { property: "og:title", content: "Privacidade · Todos pelo Guilherme" },
       {
         property: "og:description",
-        content: "Saiba como a campanha trata dados de pagamento, entrega e origem de anúncios.",
+        content: "Saiba como a campanha protege a privacidade e trata a origem dos anúncios.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -31,34 +31,36 @@ function PrivacyPage() {
       </Link>
       <h1 className="text-3xl font-bold">Privacidade</h1>
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Doações e entrega</h2>
+        <h2 className="text-xl font-semibold">Donativos</h2>
         <p>
-          Nome, e-mail, celular e, quando necessário, endereço são usados para processar sua doação
-          e entregar a lembrança. O CPF é enviado à KoalaPag para o pagamento e não é armazenado nos
-          pedidos da campanha. Seus dados de contato e endereço não aparecem no mural público.
+          Os pagamentos ainda não estão disponíveis. A escolha do montante não efetua uma cobrança
+          nem regista um donativo. Nesta fase, não recolhemos dados pessoais para pagamentos. Quando
+          os pagamentos forem disponibilizados, esta página será atualizada com as informações sobre
+          o tratamento dos dados.
         </p>
       </section>
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Origem dos anúncios</h2>
         <p>
-          Usamos o script da Utmify para conservar parâmetros de origem de anúncios, como campanha,
+          Utilizamos a Utmify para conservar parâmetros de origem de anúncios, como campanha,
           conteúdo e identificadores de clique, no armazenamento do navegador por até sete dias e
-          acrescentá-los aos links e formulários. Isso permite relacionar visitas à publicidade. O
-          script não confirma pagamentos nem registra vendas por si só.
+          acrescentá-los às ligações e formulários. Isto permite relacionar visitas à publicidade. O
+          script não confirma pagamentos nem regista vendas por si só.
         </p>
         <p>
-          O rastreamento publicitário fica desativado na União Europeia e no Espaço Econômico
-          Europeu, Reino Unido, Suíça, Canadá e quando não conseguimos confirmar sua localização.
-          Também respeitamos o sinal Global Privacy Control do navegador e recusas anteriores. Não
-          exibimos um aviso para pedir autorização nessas regiões.
+          O rastreio publicitário fica desativado na União Europeia e no Espaço Económico Europeu,
+          Reino Unido, Suíça, Canadá e quando não conseguimos confirmar a sua localização. Também
+          respeitamos o sinal Global Privacy Control do navegador e recusas anteriores. Não
+          apresentamos um aviso para pedir autorização nessas regiões.
         </p>
         <p>
-          Você pode desativar o rastreamento publicitário neste navegador abaixo. A página será
-          recarregada para interromper o script; isso não interfere no pagamento. A hospedagem
-          também utiliza um cookie necessário para manter a versão da página durante a visita.
+          Pode desativar o rastreio publicitário neste navegador abaixo. A página será carregada
+          novamente para interromper o script; isto não interfere na escolha do montante. O
+          alojamento também utiliza um cookie necessário para manter a versão da página durante a
+          visita.
         </p>
         <Button variant="outline" onClick={refuseAdvertising}>
-          Desativar rastreamento publicitário
+          Desativar rastreio publicitário
         </Button>
       </section>
     </main>

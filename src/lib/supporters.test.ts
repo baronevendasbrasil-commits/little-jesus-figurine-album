@@ -20,10 +20,10 @@ const people: Array<Supporter> = [
 ];
 
 const authorizedMessages: Array<string> = [
-  "Que Deus abençoe o Guilherme e dê muita força para ele e toda sua família. Estamos em oração! ❤️",
-  "Toda criança merece viver com saúde e esperança. Que essa corrente de solidariedade alcance seu objetivo!",
-  "Que Jesus esteja sempre ao lado do Guilherme, trazendo força, proteção e dias melhores. 🙏",
-  "Minha contribuição é de coração. Desejo muita força para essa família nessa caminhada!",
+  "Que Deus abençoe o Guilherme e dê muita força a ele e a toda a sua família. Estamos em oração! ❤️",
+  "Todas as crianças merecem viver com saúde e esperança. Que esta corrente de solidariedade alcance o seu objetivo!",
+  "Que Jesus esteja sempre ao lado do Guilherme, a trazer força, proteção e dias melhores. 🙏",
+  "A minha contribuição é de coração. Desejo muita força a esta família neste caminho!",
 ];
 
 describe("Mural de apoio", () => {
@@ -79,13 +79,13 @@ describe("Mural de apoio", () => {
     expect(supporterTotal([])).toBe(0);
     expect(hasConfirmedAmount(people)).toBe(true);
   });
-  it("diz faz parte dessa corrente quando não há valor", () => {
+  it("diz faz parte desta corrente quando não há valor", () => {
     expect(
-      supporterHeadline(people[1] ?? { name: "", amount: null, message: null }, "R$ 60"),
-    ).toBe("Carlos Henrique faz parte dessa corrente");
+      supporterHeadline(people[1] ?? { name: "", amount: null, message: null }, "60,00 €"),
+    ).toBe("Carlos Henrique faz parte desta corrente");
     expect(
-      supporterHeadline(people[0] ?? { name: "", amount: null, message: null }, "R$ 30"),
-    ).toBe("Ana Beatriz Souza doou R$ 30");
+      supporterHeadline(people[0] ?? { name: "", amount: null, message: null }, "30,00 €"),
+    ).toBe("Ana Beatriz Souza doou 30,00 €");
   });
   it("reaproveita as frases de apoio em ordem", () => {
     expect(supportMessageAt(0)).toBe(supportMessages[0]);

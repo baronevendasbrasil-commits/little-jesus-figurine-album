@@ -9,25 +9,21 @@ export const campaign = {
 };
 
 export function formatMoney(amount: number): string {
-  return new Intl.NumberFormat("pt-BR", {
+  return new Intl.NumberFormat("pt-PT", {
     style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    currency: "EUR",
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
 }
 
-export function rewardFor(amount: number): string {
-  if (amount >= 100) {
-    return "Bonequinhos de Jesus e Maria + Álbum da Fé";
-  }
-  if (amount >= 60) {
-    return "Bonequinhos de Jesus e Maria";
-  }
-  if (amount >= 30) {
-    return "Bonequinho de Jesus";
-  }
-  return "Seu gesto de solidariedade";
+export function validDonationAmount(amount: number): boolean {
+  return (
+    Number.isFinite(amount) &&
+    amount > 0 &&
+    amount <= campaign.goal &&
+    Math.abs(amount * 100 - Math.round(amount * 100)) < 0.000001
+  );
 }
 
 export function progressPercent(raised: number, goal: number): number {
@@ -38,6 +34,6 @@ export function progressPercent(raised: number, goal: number): number {
 }
 
 export function donorCountLabel(count: number): string {
-  const formatted = new Intl.NumberFormat("pt-BR").format(count);
-  return `Mais de ${formatted} pessoas já fizeram sua doação`;
+  const formatted = new Intl.NumberFormat("pt-PT").format(count);
+  return `Mais de ${formatted} pessoas já fizeram o seu donativo`;
 }

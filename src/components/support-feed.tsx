@@ -22,8 +22,8 @@ export function SupportFeed({ list }: FeedProps): ReactElement {
       <div className="support-empty">
         <Heart size={15} className="shrink-0 text-primary" />
         <p>
-          Ainda não há nomes no mural. As pessoas que entram nessa corrente aparecem aqui, com
-          valor e mensagem quando confirmados.
+          Ainda não há nomes no mural. As pessoas que entram nesta corrente aparecem aqui, com valor
+          e mensagem quando confirmados.
         </p>
       </div>
     );
@@ -31,7 +31,7 @@ export function SupportFeed({ list }: FeedProps): ReactElement {
 
   return (
     <div className="support-feed">
-      <p className="support-feed__title">Quem já faz parte dessa corrente</p>
+      <p className="support-feed__title">Quem já faz parte desta corrente</p>
       <ul className="support-feed__list">
         {list.map((person: Supporter, index: number) => (
           <li className="support-item" key={`${person.name}-${index}`}>
@@ -53,7 +53,7 @@ export function SupportFeed({ list }: FeedProps): ReactElement {
         ))}
       </ul>
       <p className="support-feed__total">
-        {list.length === 1 ? "1 pessoa faz parte" : `${list.length} pessoas fazem parte`} dessa
+        {list.length === 1 ? "1 pessoa faz parte" : `${list.length} pessoas fazem parte`} desta
         corrente
         {hasConfirmedAmount(list) ? ` · ${formatMoney(supporterTotal(list))}` : ""}
       </p>

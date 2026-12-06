@@ -280,74 +280,6 @@ progress::-moz-progress-bar {
 .section-band {
   padding-block: 64px;
 }
-.reward-card {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--card);
-  display: flex;
-  flex-direction: column;
-}
-.reward-photo {
-  height: 235px;
-  position: relative;
-  background: var(--muted);
-}
-.reward-photo img {
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-}
-.reward-photo:has(img[alt="Bonequinhos de Jesus + Maria"]) img {
-  object-fit: contain;
-  background: var(--background);
-}
-.reward-photo.album img {
-  object-fit: contain;
-  padding: 20px;
-}
-.reward-label {
-  position: absolute;
-  bottom: 14px;
-  left: 16px;
-  background: var(--background);
-  color: var(--primary);
-  font-size: 11px;
-  font-weight: 800;
-  padding: 7px 10px;
-  border-radius: 4px;
-}
-.reward-body {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-}
-.album-section {
-  background: var(--gold-soft);
-}
-.album-layout {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 70px;
-  align-items: center;
-}
-.album-image {
-  height: 370px;
-  width: 100%;
-  object-fit: contain;
-}
-.detail-item {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-.detail-item svg {
-  width: 20px;
-  height: 20px;
-  color: var(--gold);
-  flex-shrink: 0;
-}
 .final-band {
   background: var(--secondary);
   text-align: center;
@@ -366,9 +298,6 @@ progress::-moz-progress-bar {
   }
   h1 {
     font-size: 36px;
-  }
-  .album-layout {
-    gap: 30px;
   }
 }
 @media (max-width: 700px) {
@@ -424,16 +353,6 @@ progress::-moz-progress-bar {
   }
   .section-band {
     padding-block: 44px;
-  }
-  .reward-photo {
-    height: 280px;
-  }
-  .album-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-  }
-  .album-image {
-    height: 290px;
   }
   .mobile-donate {
     position: fixed;

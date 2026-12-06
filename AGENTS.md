@@ -57,19 +57,12 @@ them unused.
 
 ## Campaign structure
 
-- Keep the campaign as one scrolling index page with in-page navigation because the requested experience is a single fundraising landing page.
-- Keep amounts and reward thresholds in browser-safe modules with tests; checkout validates them server-side before creating a charge.
-- Do not record or simulate donations in the visual draft; only confirmed payment data may populate the donor feed.
+- Keep the campaign as one scrolling index page with in-page navigation to preserve its existing layout.
+- Keep donation amount validation and monetary formatting in the browser-safe campaign module with concrete tests, so future payment integrations share the same rules.
+- Keep the donation selection dialog presentation-only until a new provider is supplied; never create charges or simulate confirmed donations.
+- Do not aggregate historical provider orders into the current currency; configured initial amounts are explicitly unverified.
+- Preserve existing private historical orders without reading them in the donation draft, so migration cannot reinterpret past transactions.
 
-## Payments
+## Advertising
 
-- Load the uploaded Utmify UTMs tag once after hydration and a fail-closed advertising region/privacy check; the attribution tag is not proof of a paid sale and must not replace authenticated payment confirmation.
-
-- Keep guest checkout in a focused dialog and use server functions for charge creation and status checks, so payment credentials never enter the browser.
-- Keep orders and delivery details private; public totals and opted-in names come only from the narrow aggregate RPC.
-- Verify per-order capability hashes before reading payment details and confirm provider id, amount and Pix method through the authenticated provider API; webhook bodies are never payment evidence.
-- Keep CPF transient and send it only to the payment provider; do not persist it in application orders.
-- Reuse the checkout request capability for idempotency and never repeat a charge creation after an ambiguous provider response.
-- Normalize the live KoalaPag info response's BRL amount to cents at the boundary; the observed response differs from its docs, so keep this conversion covered by a concrete test.
-- Use the authenticated KoalaPag status for expiration, never infer EXPIRED from its timestamp; observed pending charges carry creation-time expiry, so show a deadline only when it is in the future.
-- Treat Pix expiration as nullable metadata across creation, saved-order retrieval and status/webhook checks; the acquirer's missing or invalid deadline must not discard a valid QR code or prevent payment verification.
+- Load the existing attribution tag only after hydration and a fail-closed region/privacy check; attribution never proves payment.

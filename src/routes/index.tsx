@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { DonationCheckout } from "@/components/donation-checkout";
-import { paymentSummaryOptions } from "@/lib/payment-summary";
+import { DonationDialog } from "@/components/donation-checkout";
 import {
   ArrowRight,
   Heart,
@@ -10,8 +8,6 @@ import {
   ShieldCheck,
   Share2,
   Check,
-  Sparkles,
-  BookOpen,
   Users,
   Pill,
   Bandage,
@@ -29,68 +25,38 @@ import {
   DialogDescription,
   DialogHeader,
 } from "@/components/ui/dialog";
-import jesus from "@/assets/boneco-jesus.asset.json";
-import duo from "@/assets/jesus-maria.asset.json";
-import album from "@/assets/album-fe.asset.json";
 import guilherme from "@/assets/guilherme.png.asset.json";
-import { campaign, donorCountLabel, formatMoney, progressPercent, rewardFor } from "@/lib/campaign";
+import {
+  campaign,
+  donorCountLabel,
+  formatMoney,
+  progressPercent,
+  validDonationAmount,
+} from "@/lib/campaign";
 import { demonstrationSupporters, supporters } from "@/lib/supporters";
 import { DonationNotifications, SupportFeed } from "@/components/support-feed";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(paymentSummaryOptions),
   head: () => ({
     meta: [
       { title: "Todos pelo Guilherme · Uma corrente de amor" },
       {
         name: "description",
         content:
-          "Conheça a campanha solidária pelo Guilherme, de 9 anos. Juntos podemos apoiar seus medicamentos, curativos e cuidados diários.",
+          "Conheça a campanha solidária pelo Guilherme, de 9 anos. Juntos podemos apoiar os seus medicamentos, pensos e cuidados diários.",
       },
       { property: "og:title", content: "Todos pelo Guilherme · Uma corrente de amor" },
       {
         property: "og:description",
         content:
-          "Cada gesto leva mais cuidado e esperança ao Guilherme e sua família. Conheça a campanha e as lembranças de fé.",
+          "Cada gesto leva mais cuidado e esperança ao Guilherme e à sua família. Conheça a campanha solidária.",
       },
-      { property: "og:image", content: guilherme.url },
-      { name: "twitter:image", content: guilherme.url },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: CampaignPage,
 });
-
-const rewards = [
-  {
-    amount: 30,
-    image: jesus.url,
-    title: "Uma lembrança de fé",
-    subtitle: "Bonequinho de Jesus",
-    description:
-      "Um pequeno símbolo de fé, esperança e proteção para sua família. Com ímã na parte traseira para fixar na geladeira.",
-    label: "FÉ E PROTEÇÃO",
-  },
-  {
-    amount: 60,
-    image: duo.url,
-    title: "Fé em dose dupla",
-    subtitle: "Bonequinhos de Jesus + Maria",
-    description:
-      "Duas lembranças especiais que levam uma mensagem de amor e bênçãos para o seu lar.",
-    label: "UM GESTO, DUAS LEMBRANÇAS",
-  },
-  {
-    amount: 100,
-    image: album.url,
-    title: "Um presente de esperança",
-    subtitle: "Jesus + Maria + Álbum da Fé",
-    description:
-      "Os dois bonequinhos e um álbum com histórias e ensinamentos que inspiram toda a família.",
-    label: "KIT COMPLETO DE FÉ",
-  },
-];
 
 function CampaignPage() {
   const [amount, setAmount] = useState(30);
@@ -100,8 +66,7 @@ function CampaignPage() {
   const [copied, setCopied] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
   const [error, setError] = useState("");
-  const { data: payments } = useSuspenseQuery(paymentSummaryOptions);
-  const raised = campaign.raised + payments.raisedCents / 100;
+  const raised = campaign.raised;
   const percentage = progressPercent(raised, campaign.goal);
 
   function selectAmount(value: number): void {
@@ -111,21 +76,12 @@ function CampaignPage() {
   }
   function openDonation(): void {
     const selected = customAmount === "" ? amount : Number(customAmount.replace(",", "."));
-    if (
-      !Number.isFinite(selected) ||
-      selected <= 0 ||
-      selected > campaign.goal ||
-      Math.abs(selected * 100 - Math.round(selected * 100)) > 0.000001
-    ) {
-      setError("Escolha um valor entre R$ 0,01 e R$ 50.000, com até duas casas decimais.");
+    if (!validDonationAmount(selected)) {
+      setError("Escolha um montante entre 0,01 € e 50 000,00 €, com até duas casas decimais.");
       return;
     }
     setAmount(selected);
     setError("");
-    setDonationOpen(true);
-  }
-  function chooseReward(value: number): void {
-    selectAmount(value);
     setDonationOpen(true);
   }
   function openShare(): void {
@@ -166,8 +122,8 @@ function CampaignPage() {
               <a className="nav-link" href="#historia">
                 A história
               </a>
-              <a className="nav-link" href="#lembrancas">
-                Lembranças de fé
+              <a className="nav-link" href="#doar">
+                Fazer um donativo
               </a>
               <a className="nav-link" href="#transparencia">
                 Transparência
@@ -189,13 +145,13 @@ function CampaignPage() {
             </div>
             <h1>
               Vamos juntos ajudar o Guilherme
-              <br className="hidden sm:block" /> a continuar sua{" "}
+              <br className="hidden sm:block" /> a continuar a sua{" "}
               <span className="text-primary">luta pela vida!</span>
             </h1>
             <p className="intro-copy">
               Aos 9 anos, Guilherme enfrenta uma doença rara que causa dores e queimaduras
-              constantes na pele. Ele precisa de medicamentos e curativos especiais para continuar
-              seu tratamento.
+              constantes na pele. Precisa de medicamentos e pensos especiais para continuar o seu
+              tratamento.
             </p>
           </section>
           <div className="campaign-grid">
@@ -203,7 +159,7 @@ function CampaignPage() {
               <div className="hope-visual">
                 <img
                   src={guilherme.url}
-                  alt="Guilherme desenhando com uma canetinha, com as mãos enfaixadas"
+                  alt="Guilherme a desenhar com um marcador, com as mãos ligadas"
                   fetchPriority="high"
                 />
                 <div className="photo-shade" />
@@ -216,12 +172,12 @@ function CampaignPage() {
                     <br />
                     Amor que transforma.
                   </h2>
-                  <p>Lembranças de fé para quem faz parte dessa corrente.</p>
+                  <p>Solidariedade para quem faz parte desta corrente.</p>
                 </div>
               </div>
               <div className="trust-row">
                 <span>
-                  <HandHeart /> Toda ajuda importa
+                  <HandHeart /> Toda a ajuda importa
                 </span>
                 <span>
                   <Heart /> Cuidado e esperança
@@ -249,15 +205,15 @@ function CampaignPage() {
                     As dores e as lesões na pele tornam a rotina de cuidados especialmente delicada.
                   </p>
                   <p>
-                    Para continuar seu tratamento, ele precisa de medicamentos, curativos especiais
-                    e materiais para os cuidados diários. É por isso que esta corrente de
-                    solidariedade existe: para que sua família possa seguir cuidando dele.
+                    Para continuar o seu tratamento, precisa de medicamentos, pensos especiais e
+                    materiais para os cuidados diários. É por isso que esta corrente de
+                    solidariedade existe: para que a sua família possa continuar a cuidar dele.
                   </p>
                   <p>
                     <strong className="text-foreground font-semibold">
-                      Você pode transformar um gesto simples em mais conforto, cuidado e esperança.
+                      Pode transformar um gesto simples em mais conforto, cuidado e esperança.
                     </strong>{" "}
-                    Não importa o valor: cada contribuição faz parte dessa caminhada.
+                    Não importa o valor: cada contribuição faz parte deste caminho.
                   </p>
                 </div>
                 <div className="mt-6 flex items-center gap-3 text-xs text-muted-foreground bg-muted p-4 rounded-md">
@@ -280,18 +236,19 @@ function CampaignPage() {
                 {formatMoney(raised)}
               </p>
               <p className="text-[11px] text-muted-foreground mt-1">
-                arrecadados de uma meta de <strong className="text-foreground">R$ 50.000,00</strong>
+                angariados para um objetivo de{" "}
+                <strong className="text-foreground">{formatMoney(campaign.goal)}</strong>
               </p>
               <div className="progress-track mt-5">
-                <progress value={percentage} max={100} aria-label="Progresso da arrecadação" />
+                <progress value={percentage} max={100} aria-label="Progresso da angariação" />
               </div>
               <div className="flex items-center justify-between mt-2 text-[11px]">
-                <strong className="text-primary">{percentage}% da meta alcançada</strong>
+                <strong className="text-primary">{percentage}% do objetivo alcançado</strong>
                 <span className="text-muted-foreground">Cada gesto conta</span>
               </div>
               <p className="text-[10px] text-muted-foreground mt-3">
-                R$ 8.500 iniciais informados pela família +{" "}
-                {formatMoney(payments.raisedCents / 100)} confirmados por Pix nesta página.
+                Montante inicial configurado: {formatMoney(campaign.raised)}. Não corresponde a
+                pagamentos confirmados em euros.
               </p>
               <div className="border-t mt-5 pt-5">
                 <h2 className="font-bold text-[15px]">Qual será o seu gesto de amor?</h2>
@@ -315,9 +272,9 @@ function CampaignPage() {
                 ))}
               </div>
               <label className="block mt-3">
-                <span className="sr-only">Outro valor em reais</span>
+                <span className="sr-only">Outro montante em euros</span>
                 <div className="flex items-center rounded-md border px-3 h-11 gap-2 focus-within:ring-1 focus-within:ring-primary">
-                  <span className="text-xs text-muted-foreground">R$</span>
+                  <span className="text-xs text-muted-foreground">€</span>
                   <input
                     className="w-full min-w-0 bg-transparent text-xs outline-none"
                     type="text"
@@ -336,154 +293,28 @@ function CampaignPage() {
                   {error}
                 </p>
               )}
-              <div className="flex items-start gap-2.5 text-[11px] leading-relaxed mt-4 bg-gold-soft rounded-md p-3">
-                <Sparkles size={16} className="text-gold shrink-0" />
-                <p>
-                  {rewardFor(customAmount === "" ? amount : Number(customAmount.replace(",", ".")))}
-                </p>
-              </div>
               <Button onClick={openDonation} variant="donate" className="w-full mt-4 h-12">
-                <Heart size={17} /> FAZER MINHA DOAÇÃO <ArrowRight size={17} />
+                <Heart size={17} /> FAZER O MEU DONATIVO <ArrowRight size={17} />
               </Button>
               <p className="flex justify-center items-center gap-1.5 text-[10px] text-muted-foreground mt-3">
-                <ShieldCheck size={12} /> Pagamento por Pix · KoalaPag
+                <ShieldCheck size={12} /> Pagamentos temporariamente indisponíveis
               </p>
               <Button variant="outline" onClick={openShare} className="w-full mt-5 h-10 text-xs">
-                <Share2 size={14} /> Compartilhar a campanha
+                <Share2 size={14} /> Partilhar a campanha
               </Button>
               <p className="text-center text-[10px] text-muted-foreground mt-2.5">
-                Compartilhar também é uma forma de ajudar.
+                Partilhar também é uma forma de ajudar.
               </p>
-              <SupportFeed list={[...payments.supporters, ...demonstrationSupporters]} />
+              <SupportFeed list={demonstrationSupporters} />
             </aside>
           </div>
         </div>
-        <section id="lembrancas" className="section-band mt-10 bg-muted">
-          <div className="container-campaign">
-            <div className="text-center max-w-2xl mx-auto">
-              <div className="eyebrow justify-center mb-3">
-                <Sparkles size={15} /> Lembranças que carregam amor
-              </div>
-              <h2 className="section-title">
-                Seu gesto de amor também pode levar
-                <br className="hidden sm:block" /> uma mensagem de fé para sua casa.
-              </h2>
-              <p className="body-copy mt-4">
-                Um agradecimento especial para quem escolhe fazer parte dessa história.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-9">
-              {rewards.map((reward) => (
-                <article className="reward-card" key={reward.amount}>
-                  <div className={`reward-photo ${reward.amount === 100 ? "album" : ""}`}>
-                    <img src={reward.image} alt={reward.subtitle} loading="lazy" />
-                    <span className="reward-label">A partir de {formatMoney(reward.amount)}</span>
-                  </div>
-                  <div className="reward-body">
-                    <p className="eyebrow text-[9px]">{reward.label}</p>
-                    <h3 className="text-lg font-extrabold mt-2">{reward.title}</h3>
-                    <p className="text-xs font-semibold mt-2">{reward.subtitle}</p>
-                    <p className="body-copy text-xs mt-3 mb-5">{reward.description}</p>
-                    <Button
-                      variant="outline"
-                      className="w-full mt-auto text-primary text-xs h-10"
-                      onClick={() => {
-                        chooseReward(reward.amount);
-                      }}
-                    >
-                      Quero ajudar com {formatMoney(reward.amount)}
-                      <ArrowRight size={14} />
-                    </Button>
-                  </div>
-                </article>
-              ))}
-            </div>
-            <p className="text-center text-[11px] text-muted-foreground mt-5">
-              Imagens ilustrativas das lembranças. Disponibilidade e condições de envio serão
-              informadas antes da doação.
-            </p>
-          </div>
-        </section>
-        <section className="album-section section-band">
-          <div className="container-campaign album-layout">
-            <div>
-              <div className="eyebrow text-gold mb-4">
-                <BookOpen size={16} /> Conheça o Álbum da Fé
-              </div>
-              <h2 className="section-title">
-                Histórias de fé que
-                <br />
-                inspiram gerações.
-              </h2>
-              <p className="body-copy mt-4">
-                Um encontro com histórias, ensinamentos e mensagens que aproximam a família da fé.
-                Uma experiência de catequese visual, educativa e cheia de significado.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-6">
-                <div className="detail-item">
-                  <BookOpen />
-                  <div>
-                    <h3 className="text-xs font-bold">Histórias que ensinam</h3>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Santos, papas e doutores da Igreja.
-                    </p>
-                  </div>
-                </div>
-                <div className="detail-item">
-                  <MessageCircle />
-                  <div>
-                    <h3 className="text-xs font-bold">Palavras que inspiram</h3>
-                    <p className="text-xs text-muted-foreground mt-1">Frases e mensagens de fé.</p>
-                  </div>
-                </div>
-                <div className="detail-item">
-                  <Sparkles />
-                  <div>
-                    <h3 className="text-xs font-bold">Descobertas em cada página</h3>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Curiosidades e ensinamentos.
-                    </p>
-                  </div>
-                </div>
-                <div className="detail-item">
-                  <Heart />
-                  <div>
-                    <h3 className="text-xs font-bold">Para viver em família</h3>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Momentos de conexão e reflexão.
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <Button
-                variant="link"
-                className="px-0 mt-5 text-primary text-xs"
-                onClick={() => {
-                  chooseReward(100);
-                }}
-              >
-                Quero contribuir e receber o kit completo <ArrowRight />
-              </Button>
-            </div>
-            <div>
-              <img
-                className="album-image"
-                src={album.url}
-                alt="Capa e páginas ilustrativas do Álbum da Fé"
-                loading="lazy"
-              />
-              <p className="text-center text-[10px] text-muted-foreground">
-                Imagem ilustrativa do álbum e de suas páginas.
-              </p>
-            </div>
-          </div>
-        </section>
         <section id="transparencia" className="section-band">
           <div className="container-campaign">
             <div className="grid grid-cols-1 md:grid-cols-[1fr_1.3fr] gap-10">
               <div>
                 <div className="eyebrow mb-3">
-                  <ShieldCheck size={15} /> Sua ajuda tem um propósito
+                  <ShieldCheck size={15} /> A sua ajuda tem um propósito
                 </div>
                 <h2 className="section-title">
                   Mais cuidado.
@@ -504,7 +335,7 @@ function CampaignPage() {
                   },
                   {
                     Icon: Bandage,
-                    title: "Curativos especiais",
+                    title: "Pensos especiais",
                     text: "Cuidados delicados para proteger a pele.",
                   },
                   {
@@ -541,26 +372,26 @@ function CampaignPage() {
               Uma corrente de solidariedade pelo Guilherme{" "}
               <Heart className="inline text-primary" size={23} />
             </h2>
-            <p className="body-copy mt-4">Cada pessoa que chega torna essa corrente mais forte.</p>
+            <p className="body-copy mt-4">Cada pessoa que chega torna esta corrente mais forte.</p>
             <div className="py-8 mt-6 border-y max-w-2xl mx-auto">
               <HeartHandshake size={32} strokeWidth={1.3} className="text-primary mx-auto mb-3" />
               <p className="font-semibold text-sm">Um espaço para gestos de amor.</p>
               <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-                As contribuições e mensagens aparecerão aqui após a confirmação das doações.
+                As contribuições e mensagens aparecerão aqui após a confirmação dos donativos.
               </p>
             </div>
             <Button variant="link" className="mt-4 text-xs" onClick={openShare}>
-              <Share2 size={14} /> Convide mais pessoas para essa corrente
+              <Share2 size={14} /> Convide mais pessoas para esta corrente
             </Button>
           </div>
         </section>
         <section className="final-band">
           <Heart size={27} className="text-primary mx-auto mb-4" strokeWidth={1.5} />
-          <h2 className="section-title">Você pode fazer parte dessa história.</h2>
+          <h2 className="section-title">Pode fazer parte desta história.</h2>
           <p className="body-copy max-w-xl mx-auto mt-4">
             Cada contribuição representa mais esperança, mais cuidado e mais força para Guilherme e
-            sua família. Não importa o valor: toda ajuda é importante. Vamos mostrar que ele não
-            está sozinho nessa caminhada!
+            a sua família. Não importa o valor: toda a ajuda é importante. Vamos mostrar que ele não
+            está sozinho neste caminho!
           </p>
           <Button variant="donate" className="mt-6 px-7 h-12" onClick={openDonation}>
             <Heart size={17} /> AJUDAR O GUILHERME AGORA <ArrowRight size={16} />
@@ -597,18 +428,18 @@ function CampaignPage() {
           <Heart size={15} /> Quero ajudar
         </Button>
       </div>
-      <DonationNotifications list={[...payments.supporters, ...supporters]} />
-      <DonationCheckout amount={amount} open={donationOpen} onOpenChange={setDonationOpen} />
+      <DonationNotifications list={supporters} />
+      <DonationDialog amount={amount} open={donationOpen} onOpenChange={setDonationOpen} />
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
         <DialogContent className="max-w-sm rounded-lg w-[calc(100%-32px)]">
           <DialogHeader>
-            <DialogTitle>Espalhe essa corrente de amor.</DialogTitle>
+            <DialogTitle>Espalhe esta corrente de amor.</DialogTitle>
             <DialogDescription>
               Convide mais pessoas a conhecer a história do Guilherme.
             </DialogDescription>
           </DialogHeader>
           <label className="text-xs text-muted-foreground">
-            Link da campanha
+            Ligação da campanha
             <input
               readOnly
               value={shareUrl}
@@ -624,15 +455,15 @@ function CampaignPage() {
             }}
           >
             {copied ? <Check /> : <Copy />}
-            {copied ? "Link copiado!" : "Copiar link da campanha"}
+            {copied ? "Ligação copiada!" : "Copiar ligação da campanha"}
           </Button>
           <Button asChild variant="outline">
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(`Vamos juntos ajudar o Guilherme! Conheça essa corrente de amor: ${shareUrl}`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(`Vamos juntos ajudar o Guilherme! Conheça esta corrente de amor: ${shareUrl}`)}`}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <MessageCircle /> Compartilhar no WhatsApp
+              <MessageCircle /> Partilhar no WhatsApp
             </a>
           </Button>
         </DialogContent>

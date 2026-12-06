@@ -20,40 +20,36 @@ export const demonstrationSupporters: Array<Supporter> = [
     name: "Maria Eduarda",
     amount: null,
     message:
-      "Que Deus abençoe o Guilherme e dê muita força para ele e toda sua família. Estamos em oração! ❤️",
+      "Que Deus abençoe o Guilherme e dê muita força a ele e a toda a sua família. Estamos em oração! ❤️",
   },
   {
     name: "João Pedro",
     amount: null,
     message:
-      "Toda criança merece viver com saúde e esperança. Que essa corrente de solidariedade alcance seu objetivo!",
+      "Todas as crianças merecem viver com saúde e esperança. Que esta corrente de solidariedade alcance o seu objetivo!",
   },
   {
     name: "Ana Carolina",
     amount: null,
     message:
-      "Que Jesus esteja sempre ao lado do Guilherme, trazendo força, proteção e dias melhores. 🙏",
+      "Que Jesus esteja sempre ao lado do Guilherme, a trazer força, proteção e dias melhores. 🙏",
   },
   {
     name: "Carlos Henrique",
     amount: null,
-    message:
-      "Minha contribuição é de coração. Desejo muita força para essa família nessa caminhada!",
+    message: "A minha contribuição é de coração. Desejo muita força a esta família neste caminho!",
   },
 ];
 
 // Lista mostrada no mural e nos avisos que sobem na tela.
-export const supporters: Array<Supporter> = [
-  ...demonstrationSupporters,
-  ...familySupporters,
-];
+export const supporters: Array<Supporter> = [...demonstrationSupporters, ...familySupporters];
 
 export const supportMessages: Array<string> = [
-  "Cada gesto vira mais cuidado para o Guilherme. Vale a pena entrar nessa.",
-  "Que bom ver tanta gente entrando nessa corrente.",
-  "O que parece pequeno para você é um dia inteiro de tratamento para ele.",
-  "Não espere o valor perfeito: comece com o que puder.",
-  "Compartilhar também é uma forma de ajudar.",
+  "Cada gesto transforma-se em mais cuidado para o Guilherme. Vale a pena fazer parte.",
+  "Que bom ver tanta gente entrando nesta corrente.",
+  "O que parece pouco para si é um dia inteiro de tratamento para ele.",
+  "Não espere pelo montante ideal: contribua com o que puder.",
+  "Partilhar também é uma forma de ajudar.",
 ];
 
 function wrapIndex(index: number, length: number): number {
@@ -75,10 +71,7 @@ export function supportMessageAt(index: number): string {
 }
 
 export function supporterTotal(list: Array<Supporter>): number {
-  return list.reduce(
-    (total: number, supporter: Supporter) => total + (supporter.amount ?? 0),
-    0,
-  );
+  return list.reduce((total: number, supporter: Supporter) => total + (supporter.amount ?? 0), 0);
 }
 
 export function hasConfirmedAmount(list: Array<Supporter>): boolean {
@@ -87,7 +80,7 @@ export function hasConfirmedAmount(list: Array<Supporter>): boolean {
 
 export function supporterHeadline(person: Supporter, money: string): string {
   if (person.amount === null) {
-    return `${person.name} faz parte dessa corrente`;
+    return `${person.name} faz parte desta corrente`;
   }
   return `${person.name} doou ${money}`;
 }
