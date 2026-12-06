@@ -14,6 +14,97 @@ export type Database = {
   }
   public: {
     Tables: {
+      broski_donations: {
+        Row: {
+          access_hash: string
+          amount_cents: number
+          amount_refunded: number
+          confirmed_at: string | null
+          created_at: string
+          currency: string
+          donor_email: string
+          donor_name: string
+          external_reference: string
+          id: string
+          last_event_created: number
+          method: string
+          multibanco: Json | null
+          provider_id: string | null
+          request_hash: string
+          request_payload: NonNullable<Json>
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_hash: string
+          amount_cents: number
+          amount_refunded?: number
+          confirmed_at?: string | null
+          created_at?: string
+          currency?: string
+          donor_email: string
+          donor_name: string
+          external_reference: string
+          id: string
+          last_event_created?: number
+          method: string
+          multibanco?: Json | null
+          provider_id?: string | null
+          request_hash: string
+          request_payload: NonNullable<Json>
+          status?: string
+        }
+        Update: {
+          access_hash?: string
+          amount_cents?: number
+          amount_refunded?: number
+          confirmed_at?: string | null
+          created_at?: string
+          currency?: string
+          donor_email?: string
+          donor_name?: string
+          external_reference?: string
+          id?: string
+          last_event_created?: number
+          method?: string
+          multibanco?: Json | null
+          provider_id?: string | null
+          request_hash?: string
+          request_payload?: NonNullable<Json>
+          status?: string
+        }
+        Relationships: []
+      }
+      broski_payment_events: {
+        Row: {
+          donation_id: string
+          event_type: string
+          id: string
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          donation_id: string
+          event_type: string
+          id: string
+          received_at?: string
+        }
+        Update: {
+          donation_id?: string
+          event_type?: string
+          id?: string
+          received_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "broski_payment_events_donation_id_fkey"
+            columns: ["donation_id"]
+            isOneToOne: false
+            referencedRelation: "broski_donations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaign_orders: {
         Row: {
           access_hash: string
@@ -80,6 +171,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_broski_event: {
+        Args: {
+          p_amount: number
+          p_amount_refunded: number
+          p_currency: string
+          p_event_created: number
+          p_event_id: string
+          p_event_type: string
+          p_external_reference: string
+          p_method: string
+          p_paid_at: string
+          p_provider_id: string
+          p_status: string
+        }
+        Returns: string
+      }
       campaign_payment_summary: {
         Args: Record<PropertyKey, never>
         Returns: Json

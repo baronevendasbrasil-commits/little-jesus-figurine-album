@@ -1,0 +1,93 @@
+import { createServerOnlyFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { donationSchema, matchesOrder, orderSchema, statusSchema, voucherSchema } from "./broski";
+import type { DonationInput, DonationOutcome, DonationResult } from "./broski";
+
+export const hashDonationToken = createServerOnlyFn(async (token: string): Promise<string> => {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+});
+
+export const broskiReady = createServerOnlyFn((): boolean => {
+  // The owner confirmed that this existing secret was issued by Broski, not Stripe.
+  const key = process.env["BROSKI_SECRET_KEY"] ?? process.env["STRIPE_LIVE_API_KEY"];
+  return key !== undefined && process.env["BROSKI_WEBHOOK_SECRET"] !== undefined;
+});
+
+const savedSchema = z.object({ amount_cents: z.number(), method: z.enum(["mbway", "multibanco"]), status: statusSchema, multibanco: voucherSchema.nullable(), created_at: z.string() });
+
+export const readDonation = createServerOnlyFn(async (token: string): Promise<DonationResult> => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const result = await supabaseAdmin.from("broski_donations").select("amount_cents,method,status,multibanco,created_at").eq("access_hash", await hashDonationToken(token)).maybeSingle();
+  if (result.error !== null || result.data === null) { throw new Error("Não foi possível consultar este donativo."); }
+  const saved = savedSchema.parse(result.data);
+  return { token, amount: saved.amount_cents / 100, method: saved.method, status: saved.status, voucher: saved.multibanco, createdAt: saved.created_at };
+});
+
+const errorSchema = z.object({ error: z.object({ code: z.string(), retry_after_seconds: z.number().nonnegative().optional() }) });
+function paymentError(code: string): string {
+  switch (code) {
+    case "mbway_not_active_for_phone": return "Este número não tem MB WAY ativo. Corrija o número ou escolha Multibanco.";
+    case "mbway_pending_for_phone": return "Já existe um pagamento MB WAY pendente para este número. Confirme ou recuse o pedido na aplicação antes de tentar novamente.";
+    case "mbway_temporarily_blocked": return "Não é possível iniciar um pagamento MB WAY com este número neste momento. Aguarde ou escolha Multibanco.";
+    case "payment_method_unavailable": return "Este método de pagamento não está disponível. Escolha outro método.";
+    case "amount_above_limit": return "O montante ultrapassa o limite por pedido da conta. Escolha um montante inferior.";
+    case "amount_below_fee": return "O montante é inferior ao mínimo aceite para este pagamento. Escolha um montante superior.";
+    case "rate_limited": return "Existem muitos pedidos neste momento. Aguarde antes de tentar novamente.";
+    default: return "Não foi possível iniciar o pagamento. Verifique os dados ou escolha outro método.";
+  }
+}
+
+export const createDonation = createServerOnlyFn(async (input: DonationInput): Promise<DonationOutcome> => {
+  const data = donationSchema.parse(input);
+  const key = process.env["BROSKI_SECRET_KEY"] ?? process.env["STRIPE_LIVE_API_KEY"];
+  if (key === undefined || !broskiReady()) { return { ok: false, message: "Os pagamentos estão em configuração. Não foi efetuada qualquer cobrança.", retryAfter: 0, retrySame: false }; }
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const accessHash = await hashDonationToken(data.token);
+  const requestHash = await hashDonationToken(JSON.stringify(data));
+  const previous = await supabaseAdmin.from("broski_donations").select("request_hash,request_payload,provider_id,created_at").eq("access_hash", accessHash).maybeSingle();
+  if (previous.error !== null) { throw new Error("Não foi possível consultar o donativo."); }
+  let payload: string;
+  if (previous.data !== null) {
+    if (previous.data.request_hash !== requestHash) { throw new Error("Este pedido já foi utilizado com outros dados. Inicie um novo donativo."); }
+    if (previous.data.provider_id !== null) { return { ok: true, donation: await readDonation(data.token) }; }
+    if (Date.now() - Date.parse(previous.data.created_at) > 23 * 60 * 60 * 1000) { return { ok: false, message: "Este pedido necessita de verificação antes de uma nova tentativa. Não crie outra cobrança.", retryAfter: 0, retrySame: true }; }
+    payload = JSON.stringify(previous.data.request_payload);
+  } else {
+    const reference = `donativo-${data.token}`;
+    const requestPayload = {
+      amount: Math.round(data.amount * 100), currency: "EUR", method: data.method,
+      ...(data.method === "mbway" ? { phone: data.phone?.replaceAll(/\s/gu, "") } : {}),
+      external_reference: reference, description: "Donativo para o Guilherme",
+      checkout_url: new URL("/", getRequest().url).href,
+      customer: { name: data.name, email: data.email },
+    };
+    // Normalize on the server as well as in the form.
+    if (data.method === "mbway") { const { normalizePhone } = await import("./broski"); requestPayload.phone = normalizePhone(data.phone ?? ""); }
+    payload = JSON.stringify(requestPayload);
+    const inserted = await supabaseAdmin.from("broski_donations").insert({ id: data.token, access_hash: accessHash, request_hash: requestHash, request_payload: requestPayload, donor_name: data.name, donor_email: data.email, amount_cents: Math.round(data.amount * 100), method: data.method, external_reference: reference });
+    if (inserted.error !== null) { return { ok: false, message: "O pedido está a ser preparado. Aguarde antes de tentar novamente.", retryAfter: 3, retrySame: true }; }
+  }
+  let response: Response;
+  try {
+    response = await fetch("https://api.broski.pt/v1/orders", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json; charset=utf-8", "Idempotency-Key": `donativo-${data.token}` }, body: payload, redirect: "manual", signal: AbortSignal.timeout(20_000) });
+  } catch {
+    return { ok: false, message: "Ainda não foi possível obter a resposta. Tente consultar o mesmo pedido; não crie outra cobrança.", retryAfter: 5, retrySame: true };
+  }
+  const json: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = errorSchema.safeParse(json);
+    const code = error.success ? error.data.error.code : "unknown";
+    const retrySame = ["rate_limited", "mbway_pending_for_phone", "mbway_temporarily_blocked"].includes(code) || response.status >= 500;
+    return { ok: false, message: paymentError(code), retryAfter: error.success ? (error.data.error.retry_after_seconds ?? (response.status === 429 ? 30 : 0)) : 5, retrySame };
+  }
+  const parsed = orderSchema.safeParse(json);
+  if (!parsed.success || !matchesOrder(parsed.data, Math.round(data.amount * 100), data.method, `donativo-${data.token}`)) { return { ok: false, message: "A resposta do pagamento necessita de verificação. Não crie outra cobrança.", retryAfter: 5, retrySame: true }; }
+  const order = parsed.data;
+  const updated = await supabaseAdmin.from("broski_donations").update({ provider_id: order.id, multibanco: order.multibanco ?? null }).eq("access_hash", accessHash);
+  if (updated.error !== null) { throw new Error("O pagamento foi iniciado, mas ainda não foi possível guardar as instruções. Não crie outra cobrança."); }
+  const pending = await supabaseAdmin.from("broski_donations").update({ status: data.method === "mbway" ? "pending" : "awaiting_payment" }).eq("access_hash", accessHash).eq("status", "creating");
+  if (pending.error !== null) { throw new Error("Não foi possível atualizar o pedido."); }
+  return { ok: true, donation: await readDonation(data.token) };
+});
