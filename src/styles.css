@@ -1,0 +1,597 @@
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@source "../src";
+@custom-variant dark (&:is(.dark *));
+@theme inline {
+  --font-sans: "Manrope", sans-serif;
+  --font-display: "Manrope", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--background);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--primary);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--primary);
+  --color-destructive: var(--destructive);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-sky: var(--sky);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+}
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.29 0.028 170);
+  --card: oklch(1 0 0);
+  --primary: oklch(0.49 0.12 161);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.965 0.012 160);
+  --muted: oklch(0.975 0.005 170);
+  --muted-foreground: oklch(0.53 0.02 170);
+  --accent: oklch(0.94 0.034 160);
+  --border: oklch(0.91 0.009 170);
+  --destructive: oklch(0.55 0.19 30);
+  --gold: oklch(0.63 0.105 82);
+  --gold-soft: oklch(0.965 0.035 90);
+  --sky: oklch(0.95 0.025 220);
+  --shadow-card: 0 6px 30px oklch(0.28 0.03 170 / 0.055);
+}
+* {
+  border-color: var(--border);
+  letter-spacing: 0;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
+}
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+.container-campaign {
+  width: min(1140px, calc(100% - 48px));
+  margin-inline: auto;
+}
+.site-header {
+  border-bottom: 1px solid var(--border);
+  height: 88px;
+  display: flex;
+  align-items: center;
+}
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--primary);
+}
+.brand-name {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.brand-subtitle {
+  font-size: 10px;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+}
+.nav-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  transition: color 0.2s;
+}
+.nav-link:hover {
+  color: var(--primary);
+}
+.campaign-intro {
+  padding-top: 42px;
+  padding-bottom: 30px;
+}
+.eyebrow {
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+h1 {
+  font-size: 43px;
+  font-weight: 800;
+  line-height: 1.24;
+  max-width: 860px;
+  margin-top: 16px;
+}
+.intro-copy {
+  max-width: 790px;
+  color: var(--muted-foreground);
+  line-height: 1.8;
+  font-size: 14px;
+  margin-top: 16px;
+}
+.campaign-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 32px;
+  align-items: start;
+}
+.hope-visual {
+  height: 385px;
+  position: relative;
+  background: var(--sky);
+  overflow: hidden;
+  border-radius: 8px;
+}
+.hope-visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 12%;
+}
+.photo-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, oklch(0.2 0.025 170 / 0.87), transparent 70%);
+}
+.visual-caption {
+  position: absolute;
+  left: 28px;
+  bottom: 25px;
+  color: var(--primary-foreground);
+}
+.visual-caption h2 {
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 750;
+}
+.visual-caption p {
+  font-size: 12px;
+  margin-top: 8px;
+  opacity: 0.85;
+}
+.visual-tag {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 4px;
+  background: var(--background);
+  padding: 8px 12px;
+  color: var(--primary);
+  font-weight: 700;
+}
+.trust-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 19px 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  border-bottom: 1px solid var(--border);
+}
+.trust-row span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.trust-row svg {
+  width: 15px;
+  height: 15px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.donation-panel {
+  padding: 27px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
+  background: var(--card);
+}
+.progress-track {
+  height: 8px;
+  background: var(--accent);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.progress-track progress {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+  appearance: none;
+}
+progress::-webkit-progress-bar {
+  background: var(--accent);
+}
+progress::-webkit-progress-value {
+  background: var(--primary);
+  border-radius: 8px;
+}
+progress::-moz-progress-bar {
+  background: var(--primary);
+}
+.donation-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.section-tabs {
+  display: flex;
+  gap: 30px;
+  border-bottom: 1px solid var(--border);
+  margin-top: 22px;
+}
+.section-tabs a {
+  padding: 17px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.section-tabs a:first-child {
+  color: var(--primary);
+  border-bottom: 2px solid var(--primary);
+}
+.story-copy {
+  padding-top: 28px;
+}
+.section-title {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.body-copy {
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--muted-foreground);
+}
+.section-band {
+  padding-block: 64px;
+}
+.reward-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+}
+.reward-photo {
+  height: 235px;
+  position: relative;
+  background: var(--muted);
+}
+.reward-photo img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.reward-photo:has(img[alt="Bonequinhos de Jesus + Maria"]) img {
+  object-fit: contain;
+  background: var(--background);
+}
+.reward-photo.album img {
+  object-fit: contain;
+  padding: 20px;
+}
+.reward-label {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  background: var(--background);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 7px 10px;
+  border-radius: 4px;
+}
+.reward-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+.album-section {
+  background: var(--gold-soft);
+}
+.album-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 70px;
+  align-items: center;
+}
+.album-image {
+  height: 370px;
+  width: 100%;
+  object-fit: contain;
+}
+.detail-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.detail-item svg {
+  width: 20px;
+  height: 20px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.final-band {
+  background: var(--secondary);
+  text-align: center;
+  padding: 58px 24px;
+}
+.mobile-donate {
+  display: none;
+}
+@media (max-width: 900px) {
+  .campaign-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 22px;
+  }
+  .donation-panel {
+    padding: 21px;
+  }
+  h1 {
+    font-size: 36px;
+  }
+  .album-layout {
+    gap: 30px;
+  }
+}
+@media (max-width: 700px) {
+  .container-campaign {
+    width: calc(100% - 36px);
+  }
+  .site-header {
+    height: 74px;
+  }
+  .brand-name {
+    font-size: 17px;
+  }
+  .brand-subtitle {
+    font-size: 8px;
+  }
+  .campaign-intro {
+    padding-top: 28px;
+    padding-bottom: 24px;
+  }
+  h1 {
+    font-size: 29px;
+    line-height: 1.3;
+  }
+  .intro-copy {
+    font-size: 13px;
+  }
+  .campaign-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hope-visual {
+    height: 300px;
+  }
+  .visual-caption {
+    left: 22px;
+    bottom: 22px;
+  }
+  .visual-caption h2 {
+    font-size: 24px;
+  }
+  .trust-row {
+    font-size: 9px;
+    gap: 6px;
+  }
+  .donation-panel {
+    margin-top: 3px;
+    padding: 25px;
+  }
+  .section-tabs {
+    gap: 24px;
+  }
+  .section-title {
+    font-size: 25px;
+  }
+  .section-band {
+    padding-block: 44px;
+  }
+  .reward-photo {
+    height: 280px;
+  }
+  .album-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .album-image {
+    height: 290px;
+  }
+  .mobile-donate {
+    position: fixed;
+    z-index: 30;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 18px;
+    align-items: center;
+    padding: 12px 18px;
+    background: var(--background);
+    border-top: 1px solid var(--border);
+  }
+  footer {
+    padding-bottom: 100px;
+  }
+}
+/* Mural de apoio e avisos de doação */
+.support-empty {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin-top: 18px;
+  padding: 12px 13px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: var(--muted);
+}
+.support-empty p {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+.support-feed {
+  margin-top: 18px;
+}
+.support-feed__title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted-foreground);
+}
+.support-feed__list {
+  list-style: none;
+  margin: 11px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 13px;
+}
+.support-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.support-avatar {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+}
+.support-avatar--note {
+  width: 32px;
+  height: 32px;
+}
+.support-item__head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 12px;
+}
+.support-item__amount {
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 11px;
+}
+.support-item__message {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+  margin-top: 2px;
+}
+.support-feed__total {
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.support-feed__donors {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--primary);
+}
+.donation-note {
+  position: fixed;
+  z-index: 40;
+  left: 20px;
+  bottom: 24px;
+  max-width: min(330px, calc(100vw - 40px));
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  animation: note-rise 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.donation-note__head {
+  font-size: 12px;
+}
+.donation-note__message {
+  display: flex;
+  gap: 5px;
+  align-items: flex-start;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  line-height: 1.45;
+  margin-top: 3px;
+}
+@keyframes note-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 700px) {
+  .donation-note {
+    left: 12px;
+    right: 12px;
+    bottom: 92px;
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
