@@ -1,26 +1,24 @@
-# Remix guilhere euro
+# Todos pelo Guilherme
 
-Foto 1 é referente bonequinho de Jesus, foto 2 referente Bonequinhos dos dois e foto 3 Álbum
+Campanha solidária para apoiar o tratamento e os cuidados diários do Guilherme.
 
-This project was built with [Lovable](https://lovable.dev).
+**Aplicação publicada:** https://little-jesus-figurine-album.lovable.app
 
-**Live app**: https://little-jesus-figurine-album.lovable.app
+Este projeto foi criado com [Lovable](https://lovable.dev) e sincroniza as alterações do editor com este repositório.
 
-## Build with Lovable
+## Desenvolvimento local
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/1b97c471-88d8-4263-b4a2-97089df1a28b).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requer Node.js e npm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+git clone https://github.com/baronevendasbrasil-commits/todos-pelo-guilherme.git
+cd todos-pelo-guilherme
+npm install
 npm run dev
 ```
+
+Comandos úteis:
+
+- `npm run build` — cria a versão de produção.
+- `npm run lint` — verifica o código.
+- `npm test` — executa os testes.
