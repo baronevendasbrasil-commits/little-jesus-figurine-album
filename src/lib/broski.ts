@@ -14,16 +14,26 @@ export const statusSchema = z.enum([
 ]);
 export type DonationStatus = z.infer<typeof statusSchema>;
 
-const webhookStatuses = {
+const webhookEventSchema = z.enum([
+  "order.paid",
+  "order.failed",
+  "order.expired",
+  "order.awaiting_payment",
+  "order.refunded",
+]);
+type WebhookEvent = z.infer<typeof webhookEventSchema>;
+
+const webhookStatuses: Record<WebhookEvent, DonationStatus> = {
   "order.paid": "paid",
   "order.failed": "failed",
   "order.expired": "expired",
   "order.awaiting_payment": "awaiting_payment",
   "order.refunded": "refunded",
-} satisfies Record<string, DonationStatus>;
+};
 
 export function matchesBroskiEventStatus(eventType: string, status: DonationStatus): boolean {
-  return webhookStatuses[eventType] === status;
+  const event = webhookEventSchema.safeParse(eventType);
+  return event.success && webhookStatuses[event.data] === status;
 }
 
 export function normalizePhone(value: string): string {
