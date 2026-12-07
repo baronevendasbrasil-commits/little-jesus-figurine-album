@@ -8,6 +8,7 @@
 - [x] Receber documentação Broski e guardar as credenciais de forma segura.
 
 ## Aprimorar a campanha
+- [x] Dar mais destaque visual aos montantes, à seleção e ao botão de donativo, sem alterar pagamentos.
 - [x] Mostrar quanto falta para o objetivo e repetir o valor escolhido no botão de donativo.
 - [x] Explicar o processo em três passos e responder às dúvidas mais frequentes.
 - [x] Acrescentar partilha por Facebook e por e-mail além do WhatsApp.

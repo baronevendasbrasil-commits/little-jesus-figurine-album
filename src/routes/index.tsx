@@ -245,6 +245,14 @@ function CampaignPage() {
               </section>
             </div>
             <aside id="doar" className="donation-panel scroll-mt-6">
+              <div className="donation-heading">
+                <span className="donation-heading__icon"><HandHeart size={25} /></span>
+                <div>
+                  <p className="donation-heading__eyebrow">Todos pelo Guilherme</p>
+                  <h2>A sua ajuda faz a diferença.</h2>
+                </div>
+              </div>
+              <p className="donation-intro">Um gesto seu pode levar mais cuidado e esperança ao Guilherme.</p>
               <div className="flex justify-between items-center">
                 <span className="text-xs font-semibold text-muted-foreground">
                   Juntos, podemos chegar lá
@@ -274,7 +282,7 @@ function CampaignPage() {
                 pagamentos confirmados em euros.
               </p>
               <div className="border-t mt-5 pt-5">
-                <h2 className="font-bold text-[15px]">Qual será o seu gesto de amor?</h2>
+                <h3 className="font-bold text-lg">Escolha o seu gesto de amor</h3>
                 <p className="text-xs text-muted-foreground mt-1.5">
                   Escolha um valor para ajudar o Guilherme.
                 </p>
@@ -284,7 +292,8 @@ function CampaignPage() {
                   {donationTiers.map((tier) => {
                     const selected = amount === tier.amount && customAmount === "";
                     return (
-                      <button
+                      <Button
+                        variant="outline"
                         className="donation-tier"
                         type="button"
                         key={tier.amount}
@@ -293,6 +302,10 @@ function CampaignPage() {
                           selectAmount(tier.amount);
                         }}
                       >
+                        <span className="donation-tier__choice" aria-hidden="true">
+                          {selected ? <Check size={14} /> : null}
+                        </span>
+                        <span className="donation-tier__content">
                         <span className="donation-tier__top">
                           <span className="donation-tier__value">
                             {formatMoney(tier.amount)}
@@ -304,12 +317,13 @@ function CampaignPage() {
                           ) : null}
                         </span>
                         <span className="donation-tier__phrase">{tier.phrase}</span>
-                      </button>
+                        </span>
+                      </Button>
                     );
                   })}
                 </div>
                 <label className="block mt-3">
-                  <span className="sr-only">Outro montante em euros</span>
+                  <span className="block text-xs text-muted-foreground mb-2">Prefere contribuir com outro valor?</span>
                   <div className="flex items-center rounded-md border px-3 h-11 gap-2 focus-within:ring-1 focus-within:ring-primary">
                     <span className="text-xs text-muted-foreground">€</span>
                     <input
@@ -317,6 +331,7 @@ function CampaignPage() {
                       type="text"
                       inputMode="decimal"
                       placeholder="Outro valor"
+                      aria-label="Outro montante em euros"
                       value={customAmount}
                       onChange={(event) => {
                         setCustomAmount(event.target.value);
@@ -330,10 +345,10 @@ function CampaignPage() {
                     {error}
                   </p>
                 )}
-                <Button type="submit" variant="donate" className="w-full mt-4 h-12">
+                <Button type="submit" variant="donate" className="donation-submit w-full mt-4">
                   <Heart size={17} />
                   {validDonationAmount(chosenAmount())
-                    ? `DOAR ${formatMoney(chosenAmount()).toUpperCase()}`
+                    ? `Ajudar com ${formatMoney(chosenAmount())}`
                     : "FAZER O MEU DONATIVO"}{" "}
                   <ArrowRight size={17} />
                 </Button>
