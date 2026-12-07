@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatMoney, tierForAmount } from "@/lib/campaign";
+import { donationThankYou, formatMoney, tierForAmount } from "@/lib/campaign";
 import { readAttribution } from "@/lib/attribution";
 import { trackConfirmedPurchase, trackInitiateCheckout } from "@/lib/meta-pixel";
 import { donationSchema, donationStatusLabel, normalizePhone } from "@/lib/broski";
@@ -421,12 +421,15 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
             </Button>
           </div>
         ) : donation.status === "paid" ? (
-          <div role="status" className="grid gap-3 text-center">
-            <Check className="text-primary mx-auto" size={32} />
-            <h3 className="font-semibold">Obrigado pelo seu donativo!</h3>
-            <p className="text-sm text-muted-foreground">
-              O pagamento foi confirmado. O seu gesto leva mais cuidado e esperança ao Guilherme.
+          <div role="status" className="donation-thanks grid gap-3 text-center">
+            <div className="donation-thanks__badge mx-auto">
+              <Heart className="text-primary" size={26} />
+            </div>
+            <h3 className="text-lg font-bold text-primary">{donationThankYou.title}</h3>
+            <p className="text-sm leading-relaxed text-foreground">
+              {donationThankYou.message}
             </p>
+            <p className="text-sm font-semibold text-primary">{donationThankYou.blessing}</p>
           </div>
         ) : terminal || voucherExpired ? (
           <p role="status" className="text-sm text-muted-foreground">

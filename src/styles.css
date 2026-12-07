@@ -370,6 +370,15 @@ progress::-moz-progress-bar {
   font-weight: 700;
   white-space: nowrap;
 }
+.donation-thanks__badge {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 8px var(--gold-soft);
+}
 .section-tabs {
   display: flex;
   gap: 30px;

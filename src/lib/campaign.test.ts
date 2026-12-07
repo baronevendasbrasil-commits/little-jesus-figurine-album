@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   campaign,
+  donationThankYou,
   donationTiers,
   featuredDonationTier,
   formatMoney,
@@ -56,5 +57,11 @@ describe("Regras dos donativos", () => {
     expect(remainingAmount(8500, 50_000)).toBe(41_500);
     expect(remainingAmount(50_000, 50_000)).toBe(0);
     expect(remainingAmount(60_000, 50_000)).toBe(0);
+  });
+  it("agradece com uma mensagem sentimental após o pagamento", () => {
+    expect(donationThankYou.title).toBe("Obrigado, do fundo do coração.");
+    expect(donationThankYou.message).toContain("O Guilherme vai ficar muito feliz");
+    expect(donationThankYou.message).toContain("faz a diferença");
+    expect(donationThankYou.blessing).toBe("Que este gesto lhe volte em dobro.");
   });
 });

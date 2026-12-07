@@ -92,3 +92,11 @@ export function donorCountLabel(count: number): string {
   const formatted = new Intl.NumberFormat("pt-PT").format(count);
   return `Mais de ${formatted} pessoas já fizeram o seu donativo`;
 }
+
+// Mensagem sentimental mostrada depois de o pagamento ser confirmado.
+export const donationThankYou = {
+  title: "Obrigado, do fundo do coração.",
+  message:
+    "O Guilherme vai ficar muito feliz quando souber. O seu donativo faz a diferença: é mais um passo para ele chegar ao tratamento que precisa.",
+  blessing: "Que este gesto lhe volte em dobro.",
+};
