@@ -3,6 +3,7 @@ import {
   donationSchema,
   buildBroskiPayload,
   matchesOrder,
+  matchesBroskiEventStatus,
   normalizePhone,
   orderSchema,
   verifyBroskiSignature,
@@ -146,5 +147,14 @@ describe("Assinatura oficial Broski", () => {
     expect(
       await verifyBroskiSignature(header, new TextEncoder().encode(body), key, now + 301_000),
     ).toBe(false);
+  });
+});
+
+describe("Estados do webhook Broski", () => {
+  it("só aceita estado que corresponde ao tipo de evento assinado", () => {
+    expect(matchesBroskiEventStatus("order.paid", "paid")).toBe(true);
+    expect(matchesBroskiEventStatus("order.paid", "pending")).toBe(false);
+    expect(matchesBroskiEventStatus("order.failed", "paid")).toBe(false);
+    expect(matchesBroskiEventStatus("order.awaiting_payment", "awaiting_payment")).toBe(true);
   });
 });

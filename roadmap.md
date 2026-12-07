@@ -13,7 +13,7 @@
 - [x] Acrescentar partilha por Facebook e por e-mail além do WhatsApp.
 - [x] Manter o código de divulgação ligado só depois da verificação de região e privacidade.
 - [x] Conservar os cinco parâmetros UTM durante a navegação e associá-los ao registo privado do donativo.
-- [x] Manter Pixel, Purchase e envio de conversões desligados por se tratar de saúde de uma criança; medir cliques e impressões na própria plataforma de anúncios.
+- [x] Carregar o Pixel da Meta apenas quando a verificação regional e de privacidade permitir; deixar PageView, ViewContent e InitiateCheckout a cargo do script UTMify e enviar Purchase só depois de o estado pago chegar pelo webhook assinado da Broski.
 
 ## Pagamentos Broski
 - [x] Implementar formulário MB WAY e Multibanco com validação no servidor.

@@ -14,6 +14,18 @@ export const statusSchema = z.enum([
 ]);
 export type DonationStatus = z.infer<typeof statusSchema>;
 
+const webhookStatuses = {
+  "order.paid": "paid",
+  "order.failed": "failed",
+  "order.expired": "expired",
+  "order.awaiting_payment": "awaiting_payment",
+  "order.refunded": "refunded",
+} satisfies Record<string, DonationStatus>;
+
+export function matchesBroskiEventStatus(eventType: string, status: DonationStatus): boolean {
+  return webhookStatuses[eventType] === status;
+}
+
 export function normalizePhone(value: string): string {
   const digits = value.replaceAll(/\D/gu, "");
   return `+${digits.startsWith("351") ? digits : `351${digits}`}`;

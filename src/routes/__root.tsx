@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { installUtmify } from "../lib/utmify";
+import { installMetaPixel } from "../lib/meta-pixel";
 import { onConsentChange, readChoice } from "../lib/consent";
 
 function NotFoundComponent() {
@@ -133,6 +134,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
     void installUtmify();
+    void installMetaPixel();
     return onConsentChange(() => {
       if (readChoice() === "denied") {
         window.location.reload();

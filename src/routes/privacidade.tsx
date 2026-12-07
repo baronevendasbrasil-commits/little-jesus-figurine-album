@@ -48,8 +48,12 @@ function PrivacyPage() {
           acrescentá-los às ligações e formulários. Isto permite relacionar visitas à publicidade. O
           script não confirma pagamentos nem regista vendas por si só. Quando este rastreio está
           ativo, os cinco parâmetros UTM também ficam associados ao pedido nos registos privados da
-          campanha, para sabermos que divulgação trouxe o donativo. Não enviamos estes donativos à
-          Meta nem à Utmify.
+          campanha, para sabermos que divulgação trouxe o donativo. O Pixel da Meta pode registar
+          PageView, ViewContent e InitiateCheckout. O evento Purchase só é enviado depois de a
+          confirmação do pagamento chegar pelo webhook assinado da Broski e inclui o montante e a
+          moeda; esta implementação não envia o nome, o e-mail ou o telefone do doador nesse evento.
+          O Pixel também pode tratar dados técnicos da visita, como o endereço da página e
+          identificadores/cookies do navegador, de acordo com o funcionamento da Meta e da UTMify.
         </p>
         <p>
           O rastreio publicitário fica desativado na União Europeia e no Espaço Económico Europeu,

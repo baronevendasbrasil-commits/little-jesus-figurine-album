@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { formatMoney } from "@/lib/campaign";
 import { readAttribution } from "@/lib/attribution";
+import { trackConfirmedPurchase, trackInitiateCheckout } from "@/lib/meta-pixel";
 import { donationSchema, donationStatusLabel, normalizePhone } from "@/lib/broski";
 import type { DonationInput, DonationResult } from "@/lib/broski";
 import {
@@ -41,6 +42,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
   const [copied, setCopied] = useState(false);
   const [recovering, setRecovering] = useState(false);
   const pendingInput = useRef<DonationInput | null>(null);
+  const checkoutEventSent = useRef(false);
   const create = useServerFn(startDonation);
   const check = useServerFn(checkDonation);
   const configuration = useServerFn(paymentConfiguration);
@@ -48,7 +50,12 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
 
   useEffect((): (() => void) | undefined => {
     if (!open) {
+      checkoutEventSent.current = false;
       return undefined;
+    }
+    if (!checkoutEventSent.current) {
+      checkoutEventSent.current = true;
+      void trackInitiateCheckout();
     }
     let active = true;
     setNow(Date.now());
@@ -259,6 +266,13 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
   const voucherExpired = voucher !== null && now >= Date.parse(voucher.expires_at);
   const terminal =
     donation !== null && ["paid", "failed", "expired", "refunded"].includes(donation.status);
+
+  useEffect(() => {
+    if (donation !== null && donation.status === "paid") {
+      void trackConfirmedPurchase(donation);
+    }
+  }, [donation?.status, donation?.token, donation?.amount]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md w-[calc(100%-24px)] max-h-[90dvh] overflow-y-auto rounded-lg">

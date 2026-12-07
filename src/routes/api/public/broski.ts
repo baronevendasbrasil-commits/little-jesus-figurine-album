@@ -1,5 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { eventEnvelopeSchema, orderSchema, verifyBroskiSignature } from "@/lib/broski";
+import {
+  eventEnvelopeSchema,
+  matchesBroskiEventStatus,
+  orderSchema,
+  verifyBroskiSignature,
+} from "@/lib/broski";
 
 export const Route = createFileRoute("/api/public/broski")({
   server: {
@@ -42,6 +47,9 @@ export const Route = createFileRoute("/api/public/broski")({
             return Response.json({ received: true });
           }
           const order = orderSchema.parse(event.data.object);
+          if (!matchesBroskiEventStatus(event.type, order.status)) {
+            return new Response("Invalid event", { status: 400 });
+          }
           if (!order.livemode) {
             return Response.json({ received: true });
           }
