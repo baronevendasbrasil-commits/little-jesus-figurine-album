@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatMoney } from "@/lib/campaign";
+import { formatMoney, tierForAmount } from "@/lib/campaign";
 import { readAttribution } from "@/lib/attribution";
 import { trackConfirmedPurchase, trackInitiateCheckout } from "@/lib/meta-pixel";
 import { donationSchema, donationStatusLabel, normalizePhone } from "@/lib/broski";
@@ -263,6 +263,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
   }
 
   const voucher = donation?.voucher ?? null;
+  const selectedTier = tierForAmount(donation?.amount ?? amount);
   const voucherExpired = voucher !== null && now >= Date.parse(voucher.expires_at);
   const terminal =
     donation !== null && ["paid", "failed", "expired", "refunded"].includes(donation.status);
@@ -287,6 +288,9 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
           </DialogDescription>
         </DialogHeader>
         <p className="text-3xl font-bold text-primary">{formatMoney(donation?.amount ?? amount)}</p>
+        {selectedTier === null ? null : (
+          <p className="text-xs text-muted-foreground -mt-1">{selectedTier.phrase}</p>
+        )}
         {donation === null ? (
           <form onSubmit={submit} className="grid gap-4">
             <fieldset

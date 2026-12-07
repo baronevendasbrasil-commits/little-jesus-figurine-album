@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   campaign,
+  donationTiers,
+  featuredDonationTier,
   formatMoney,
   progressPercent,
   remainingAmount,
+  tierForAmount,
   validDonationAmount,
 } from "./campaign";
 
@@ -12,8 +15,24 @@ describe("Regras dos donativos", () => {
     expect(formatMoney(75.5)).toBe("75,50\u00A0€");
     expect(formatMoney(10)).toBe("10,00\u00A0€");
   });
-  it("mantém os seis montantes em euros", () => {
-    expect(campaign.amounts).toEqual([10, 20, 30, 50, 60, 100]);
+  it("mantém os cinco montantes em euros", () => {
+    expect(campaign.amounts).toEqual([35, 50, 100, 200, 300]);
+  });
+  it("acompanha cada montante com a frase escolhida pela família", () => {
+    expect(tierForAmount(35)?.phrase).toBe(
+      "Mesmo os pequenos donativos ajudam, cada euro conta.",
+    );
+    expect(tierForAmount(50)?.phrase).toBe("Ajuda a comprar medicamentos essenciais.");
+    expect(tierForAmount(100)?.phrase).toBe(
+      "Aproxima o Guilherme de ser uma criança saudável com o tratamento recomendado.",
+    );
+    expect(tierForAmount(200)?.phrase).toBe("Dá esperança e contribui para salvar vidas.");
+    expect(tierForAmount(300)?.phrase).toBe("Só o anjo que salva a vida do Guilherme.");
+    expect(tierForAmount(75)).toBeNull();
+  });
+  it("marca 100,00 € como o montante mais escolhido", () => {
+    expect(donationTiers.filter((tier): boolean => tier.featured).map((tier): number => tier.amount)).toEqual([100]);
+    expect(featuredDonationTier().amount).toBe(100);
   });
   it("aceita montantes livres sem escalões de recompensas", () => {
     for (const amount of [0.01, 10.5, 29, 30, 59, 60, 99, 100, 50_000]) {

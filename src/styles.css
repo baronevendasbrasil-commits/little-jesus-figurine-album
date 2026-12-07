@@ -243,10 +243,64 @@ progress::-webkit-progress-value {
 progress::-moz-progress-bar {
   background: var(--primary);
 }
-.donation-values {
+.donation-tiers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+.donation-tier {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.donation-tier:hover {
+  border-color: var(--primary);
+  background: var(--secondary);
+}
+.donation-tier:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.donation-tier[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+.donation-tier__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.donation-tier__value {
+  font-size: 14px;
+  font-weight: 800;
+}
+.donation-tier[aria-pressed="true"] .donation-tier__value {
+  color: var(--primary);
+}
+.donation-tier__phrase {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.donation-tier__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .section-tabs {
   display: flex;

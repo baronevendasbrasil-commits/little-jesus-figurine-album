@@ -33,7 +33,9 @@ import {
 import guilherme from "@/assets/guilherme.png.asset.json";
 import {
   campaign,
+  donationTiers,
   donorCountLabel,
+  featuredDonationTier,
   formatMoney,
   progressPercent,
   remainingAmount,
@@ -66,7 +68,7 @@ export const Route = createFileRoute("/")({
 });
 
 function CampaignPage() {
-  const [amount, setAmount] = useState(30);
+  const [amount, setAmount] = useState(featuredDonationTier().amount);
   const [customAmount, setCustomAmount] = useState("");
   const [donationOpen, setDonationOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -278,23 +280,33 @@ function CampaignPage() {
                 </p>
               </div>
               <form onSubmit={submitAmount}>
-                <div className="donation-values mt-4">
-                  {campaign.amounts.map((value) => (
-                    <Button
-                      key={value}
-                      type="button"
-                      variant={
-                        amount === value && customAmount === "" ? "amountSelected" : "amount"
-                      }
-                      aria-pressed={amount === value && customAmount === ""}
-                      onClick={() => {
-                        selectAmount(value);
-                      }}
-                    >
-                      {formatMoney(value)}
-                      {value === 30 && <Heart size={12} />}
-                    </Button>
-                  ))}
+                <div className="donation-tiers mt-4">
+                  {donationTiers.map((tier) => {
+                    const selected = amount === tier.amount && customAmount === "";
+                    return (
+                      <button
+                        className="donation-tier"
+                        type="button"
+                        key={tier.amount}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          selectAmount(tier.amount);
+                        }}
+                      >
+                        <span className="donation-tier__top">
+                          <span className="donation-tier__value">
+                            {formatMoney(tier.amount)}
+                          </span>
+                          {tier.featured ? (
+                            <span className="donation-tier__tag">
+                              <Heart size={11} /> Mais escolhido
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="donation-tier__phrase">{tier.phrase}</span>
+                      </button>
+                    );
+                  })}
                 </div>
                 <label className="block mt-3">
                   <span className="sr-only">Outro montante em euros</span>

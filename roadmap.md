@@ -14,6 +14,7 @@
 - [x] Manter o código de divulgação ligado só depois da verificação de região e privacidade.
 - [x] Conservar os cinco parâmetros UTM durante a navegação e associá-los ao registo privado do donativo.
 - [x] Carregar o Pixel da Meta apenas quando a verificação regional e de privacidade permitir; deixar PageView, ViewContent e InitiateCheckout a cargo do script UTMify e enviar Purchase só depois de o estado pago chegar pelo webhook assinado da Broski.
+- [x] Mostrar 35, 50, 100 (mais escolhido), 200 e 300 euros, cada um com a frase escolhida pela família, e repetir a frase no donativo.
 
 ## Pagamentos Broski
 - [x] Implementar formulário MB WAY e Multibanco com validação no servidor.

@@ -1,3 +1,40 @@
+export type DonationTier = {
+  amount: number;
+  // Frase que acompanha o montante, em português de Portugal.
+  phrase: string;
+  featured: boolean;
+};
+
+// Montantes sugeridos e as suas frases, na moeda e no português da campanha.
+export const donationTiers: Array<DonationTier> = [
+  {
+    amount: 35,
+    phrase: "Mesmo os pequenos donativos ajudam, cada euro conta.",
+    featured: false,
+  },
+  {
+    amount: 50,
+    phrase: "Ajuda a comprar medicamentos essenciais.",
+    featured: false,
+  },
+  {
+    amount: 100,
+    phrase:
+      "Aproxima o Guilherme de ser uma criança saudável com o tratamento recomendado.",
+    featured: true,
+  },
+  {
+    amount: 200,
+    phrase: "Dá esperança e contribui para salvar vidas.",
+    featured: false,
+  },
+  {
+    amount: 300,
+    phrase: "Só o anjo que salva a vida do Guilherme.",
+    featured: false,
+  },
+];
+
 export const campaign = {
   goal: 50_000,
   raised: 8500,
@@ -5,8 +42,20 @@ export const campaign = {
   // Pessoas já alcançadas pela campanha, número informado pela família.
   // Substituir pelo total confirmado quando os pagamentos estiverem abertos.
   donorCount: 1750,
-  amounts: [10, 20, 30, 50, 60, 100],
+  amounts: donationTiers.map((tier): number => tier.amount),
 };
+
+export function tierForAmount(amount: number): DonationTier | null {
+  return donationTiers.find((tier): boolean => tier.amount === amount) ?? null;
+}
+
+export function featuredDonationTier(): DonationTier {
+  const featured = donationTiers.find((tier): boolean => tier.featured);
+  if (featured === undefined) {
+    throw new Error("A campanha tem de ter um montante mais escolhido.");
+  }
+  return featured;
+}
 
 export function formatMoney(amount: number): string {
   return new Intl.NumberFormat("pt-PT", {
