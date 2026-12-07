@@ -74,3 +74,4 @@ them unused.
 - Poll only local order status for MB WAY; Multibanco displays a final voucher without polling, respecting its returned expiry.
 - Keep the payment API key and webhook signing secret separate and server-only; no browser calls to the provider.
 - Keep new EUR donations separate from historical provider orders to prevent currency reinterpretation.
+- Allow method changes for known pending orders while retaining access to the old order and rechecking its status before replacement; never discard an ambiguous creation to unlock another charge.

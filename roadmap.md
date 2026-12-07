@@ -18,6 +18,7 @@
 - [x] Mostrar 35, 50, 100 (mais escolhido), 200 e 300 euros, cada um com a frase escolhida pela família, e repetir a frase no donativo.
 
 ## Pagamentos Broski
+- [x] Permitir escolher outro método ao voltar ao donativo, preservando o pedido anterior e evitando abandonar pedidos de criação incerta; verificar ambas as direções no computador e no telemóvel sem cobranças reais.
 - [x] Implementar formulário MB WAY e Multibanco com validação no servidor.
 - [x] Guardar donativos privados e processar notificações assinadas sem duplicações.
 - [x] Verificar criação Multibanco real, recuperação, cópia e repetição sem duplicações; assinatura, recusas e expiração testadas sem guardar confirmações fictícias.

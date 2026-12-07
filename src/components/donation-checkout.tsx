@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement, SubmitEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Heart, ArrowRight, Check, Copy, LoaderCircle, RefreshCw } from "lucide-react";
+import { Heart, ArrowRight, ArrowLeft, Check, Copy, LoaderCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -14,7 +14,12 @@ import {
 import { donationThankYou, formatMoney, tierForAmount } from "@/lib/campaign";
 import { readAttribution } from "@/lib/attribution";
 import { trackConfirmedPurchase, trackInitiateCheckout } from "@/lib/meta-pixel";
-import { donationSchema, donationStatusLabel, normalizePhone } from "@/lib/broski";
+import {
+  canChangeDonationMethod,
+  donationSchema,
+  donationStatusLabel,
+  normalizePhone,
+} from "@/lib/broski";
 import type { DonationInput, DonationResult } from "@/lib/broski";
 import {
   checkDonation,
@@ -37,6 +42,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [donation, setDonation] = useState<DonationResult | null>(null);
+  const [changingMethod, setChangingMethod] = useState(false);
   const [now, setNow] = useState(0);
   const [retryAt, setRetryAt] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -78,6 +84,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
         .then((saved) => {
           if (active) {
             setDonation(saved);
+            setChangingMethod(canChangeDonationMethod(saved.status));
             setRecovering(false);
           }
           return null;
@@ -159,6 +166,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
       const result = await create({ data: input });
       if (result.ok) {
         setDonation(result.donation);
+        setChangingMethod(false);
         sessionStorage.setItem(storageKey, result.donation.token);
         pendingInput.current = null;
       } else {
@@ -166,7 +174,11 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
         setRetryAt(Date.now() + result.retryAfter * 1000);
         if (!result.retrySame) {
           pendingInput.current = null;
-          sessionStorage.removeItem(storageKey);
+          if (changingMethod && donation !== null) {
+            sessionStorage.setItem(storageKey, donation.token);
+          } else {
+            sessionStorage.removeItem(storageKey);
+          }
         }
       }
     } catch {
@@ -179,6 +191,27 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
     }
   }
 
+  async function changeAndSend(input: DonationInput, previous: DonationResult): Promise<void> {
+    setBusy(true);
+    setError("");
+    try {
+      const saved = await check({ data: { token: previous.token } });
+      setDonation(saved);
+      if (!canChangeDonationMethod(saved.status)) {
+        setChangingMethod(false);
+        return;
+      }
+      pendingInput.current = input;
+      await send(input);
+    } catch {
+      setError(
+        "Não foi possível consultar o pedido anterior. Tente novamente antes de mudar de método.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (busy || recovering || !ready || Date.now() < retryAt) {
@@ -186,6 +219,9 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
     }
     if (pendingInput.current !== null) {
       void send(pendingInput.current);
+      return;
+    }
+    if (changingMethod && donation !== null && method === donation.method) {
       return;
     }
     const input: DonationInput = {
@@ -207,8 +243,12 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
       setError(parsed.error.issues[0]?.message ?? "Verifique os dados.");
       return;
     }
-    pendingInput.current = parsed.data;
-    void send(parsed.data);
+    if (changingMethod && donation !== null) {
+      void changeAndSend(parsed.data, donation);
+    } else {
+      pendingInput.current = parsed.data;
+      void send(parsed.data);
+    }
   }
 
   async function refresh(): Promise<void> {
@@ -243,6 +283,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
           sessionStorage.removeItem(storageKey);
           pendingInput.current = null;
           setDonation(null);
+          setChangingMethod(false);
           setRecovering(false);
         }
       }
@@ -263,7 +304,10 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
   }
 
   const voucher = donation?.voucher ?? null;
-  const selectedTier = tierForAmount(donation?.amount ?? amount);
+  const choosingMethod =
+    changingMethod && donation !== null && canChangeDonationMethod(donation.status);
+  const displayedAmount = choosingMethod ? amount : (donation?.amount ?? amount);
+  const selectedTier = tierForAmount(displayedAmount);
   const voucherExpired = voucher !== null && now >= Date.parse(voucher.expires_at);
   const terminal =
     donation !== null && ["paid", "failed", "expired", "refunded"].includes(donation.status);
@@ -282,17 +326,39 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
             <Heart className="text-primary shrink-0" size={20} /> O seu gesto faz a diferença
           </DialogTitle>
           <DialogDescription>
-            {donation === null
+            {donation === null || choosingMethod
               ? "Um donativo para apoiar o Guilherme."
               : donationStatusLabel(donation.status)}
           </DialogDescription>
         </DialogHeader>
-        <p className="text-3xl font-bold text-primary">{formatMoney(donation?.amount ?? amount)}</p>
+        <p className="text-3xl font-bold text-primary">{formatMoney(displayedAmount)}</p>
         {selectedTier === null ? null : (
           <p className="text-xs text-muted-foreground -mt-1">{selectedTier.phrase}</p>
         )}
-        {donation === null ? (
+        {donation === null || choosingMethod ? (
           <form onSubmit={submit} className="grid gap-4">
+            {choosingMethod && donation !== null ? (
+              <div className="grid gap-2">
+                <p role="status" className="text-xs text-muted-foreground">
+                  O pedido anterior não foi cancelado.{" "}
+                  {donation.method === "mbway"
+                    ? "Para mudar de método, recuse esse pedido na aplicação MB WAY e não o pague."
+                    : "Para mudar de método, não pague a referência Multibanco anterior."}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy || pendingInput.current !== null}
+                  onClick={() => {
+                    setChangingMethod(false);
+                    setError("");
+                    setRetryAt(0);
+                  }}
+                >
+                  <ArrowLeft size={16} /> Voltar ao pedido anterior
+                </Button>
+              </div>
+            ) : null}
             <fieldset
               disabled={busy || recovering || pendingInput.current !== null}
               className="grid gap-4"
@@ -389,7 +455,13 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
             <Button
               variant="donate"
               type="submit"
-              disabled={busy || recovering || !ready || now < retryAt}
+              disabled={
+                busy ||
+                recovering ||
+                !ready ||
+                now < retryAt ||
+                (choosingMethod && pendingInput.current === null && method === donation?.method)
+              }
             >
               {busy ? <LoaderCircle className="animate-spin" /> : <ArrowRight />}
               {busy
@@ -426,9 +498,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
               <Heart className="text-primary" size={26} />
             </div>
             <h3 className="text-lg font-bold text-primary">{donationThankYou.title}</h3>
-            <p className="text-sm leading-relaxed text-foreground">
-              {donationThankYou.message}
-            </p>
+            <p className="text-sm leading-relaxed text-foreground">{donationThankYou.message}</p>
             <p className="text-sm font-semibold text-primary">{donationThankYou.blessing}</p>
           </div>
         ) : terminal || voucherExpired ? (
@@ -499,6 +569,20 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
             {error}
           </p>
         )}
+        {donation !== null && canChangeDonationMethod(donation.status) && !choosingMethod ? (
+          <Button
+            variant="outline"
+            disabled={busy || recovering}
+            onClick={() => {
+              setMethod(donation.method === "mbway" ? "multibanco" : "mbway");
+              setChangingMethod(true);
+              setError("");
+              setRetryAt(0);
+            }}
+          >
+            <RefreshCw size={16} /> Alterar método de pagamento
+          </Button>
+        ) : null}
         {donation !== null && (timedOut || terminal || voucherExpired) ? (
           <Button
             variant="outline"

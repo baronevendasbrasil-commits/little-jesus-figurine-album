@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   donationSchema,
+  canChangeDonationMethod,
   buildBroskiPayload,
   matchesOrder,
   matchesBroskiEventStatus,
@@ -19,6 +20,17 @@ const base = {
 const mbway = { ...base, method: "mbway", phone: "912345678" };
 
 describe("Donativos Broski", () => {
+  it("permite trocar MB WAY pendente ou referência Multibanco por outro método", () => {
+    expect(canChangeDonationMethod("pending")).toBe(true);
+    expect(canChangeDonationMethod("awaiting_payment")).toBe(true);
+  });
+  it("não abandona pedidos em criação nem troca pagamentos já concluídos", () => {
+    expect(canChangeDonationMethod("creating")).toBe(false);
+    expect(canChangeDonationMethod("paid")).toBe(false);
+    expect(canChangeDonationMethod("refunded")).toBe(false);
+    expect(canChangeDonationMethod("failed")).toBe(false);
+    expect(canChangeDonationMethod("expired")).toBe(false);
+  });
   it("envia 10 euros como 1000 cêntimos, EUR, e-mail e URL de checkout", () => {
     const payload = buildBroskiPayload(donationSchema.parse(base), "https://example.invalid/");
     expect(payload.amount).toBe(1000);

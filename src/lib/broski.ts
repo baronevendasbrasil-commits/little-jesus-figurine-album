@@ -143,6 +143,10 @@ export type DonationOutcome =
   | { ok: true; donation: DonationResult }
   | { ok: false; message: string; retryAfter: number; retrySame: boolean };
 
+export function canChangeDonationMethod(status: DonationStatus): boolean {
+  return status === "pending" || status === "awaiting_payment";
+}
+
 export function matchesOrder(
   order: BroskiOrder,
   cents: number,
