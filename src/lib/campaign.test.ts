@@ -16,10 +16,13 @@ describe("Regras dos donativos", () => {
     expect(formatMoney(75.5)).toBe("75,50\u00A0€");
     expect(formatMoney(10)).toBe("10,00\u00A0€");
   });
-  it("mantém os cinco montantes em euros", () => {
-    expect(campaign.amounts).toEqual([35, 50, 100, 200, 300]);
+  it("mantém os seis montantes em euros, por ordem crescente", () => {
+    expect(campaign.amounts).toEqual([20, 35, 50, 100, 200, 300]);
   });
   it("acompanha cada montante com a frase escolhida pela família", () => {
+    expect(tierForAmount(20)?.phrase).toBe(
+      "Um pequeno gesto que chega ao coração do Guilherme.",
+    );
     expect(tierForAmount(35)?.phrase).toBe(
       "Mesmo os pequenos donativos ajudam, cada euro conta.",
     );

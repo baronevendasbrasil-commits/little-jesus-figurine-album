@@ -8,6 +8,11 @@ export type DonationTier = {
 // Montantes sugeridos e as suas frases, na moeda e no português da campanha.
 export const donationTiers: Array<DonationTier> = [
   {
+    amount: 20,
+    phrase: "Um pequeno gesto que chega ao coração do Guilherme.",
+    featured: false,
+  },
+  {
     amount: 35,
     phrase: "Mesmo os pequenos donativos ajudam, cada euro conta.",
     featured: false,

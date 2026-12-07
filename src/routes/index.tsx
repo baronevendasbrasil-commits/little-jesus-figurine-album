@@ -39,7 +39,6 @@ import {
   formatMoney,
   progressPercent,
   remainingAmount,
-  validDonationAmount,
 } from "@/lib/campaign";
 import { emailShareUrl, facebookShareUrl, whatsAppShareUrl } from "@/lib/share";
 import { demonstrationSupporters, supporters } from "@/lib/supporters";
@@ -69,33 +68,18 @@ export const Route = createFileRoute("/")({
 
 function CampaignPage() {
   const [amount, setAmount] = useState(featuredDonationTier().amount);
-  const [customAmount, setCustomAmount] = useState("");
   const [donationOpen, setDonationOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
-  const [error, setError] = useState("");
   const raised = campaign.raised;
   const percentage = progressPercent(raised, campaign.goal);
   const missing = remainingAmount(raised, campaign.goal);
 
-  function chosenAmount(): number {
-    return customAmount === "" ? amount : Number(customAmount.replace(",", "."));
-  }
-
   function selectAmount(value: number): void {
     setAmount(value);
-    setCustomAmount("");
-    setError("");
   }
   function openDonation(): void {
-    const selected = chosenAmount();
-    if (!validDonationAmount(selected)) {
-      setError("Escolha um montante entre 0,01 € e 50 000,00 €, com até duas casas decimais.");
-      return;
-    }
-    setAmount(selected);
-    setError("");
     setDonationOpen(true);
   }
   function submitAmount(event: SubmitEvent<HTMLFormElement>): void {
@@ -290,7 +274,7 @@ function CampaignPage() {
               <form onSubmit={submitAmount}>
                 <div className="donation-tiers mt-4">
                   {donationTiers.map((tier) => {
-                    const selected = amount === tier.amount && customAmount === "";
+                    const selected = amount === tier.amount;
                     return (
                       <Button
                         variant="outline"
@@ -322,34 +306,9 @@ function CampaignPage() {
                     );
                   })}
                 </div>
-                <label className="block mt-3">
-                  <span className="block text-xs text-muted-foreground mb-2">Prefere contribuir com outro valor?</span>
-                  <div className="flex items-center rounded-md border px-3 h-11 gap-2 focus-within:ring-1 focus-within:ring-primary">
-                    <span className="text-xs text-muted-foreground">€</span>
-                    <input
-                      className="w-full min-w-0 bg-transparent text-xs outline-none"
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="Outro valor"
-                      aria-label="Outro montante em euros"
-                      value={customAmount}
-                      onChange={(event) => {
-                        setCustomAmount(event.target.value);
-                        setError("");
-                      }}
-                    />
-                  </div>
-                </label>
-                {error !== "" && (
-                  <p className="text-xs text-destructive mt-2" role="alert">
-                    {error}
-                  </p>
-                )}
                 <Button type="submit" variant="donate" className="donation-submit w-full mt-4">
                   <Heart size={17} />
-                  {validDonationAmount(chosenAmount())
-                    ? `Ajudar com ${formatMoney(chosenAmount())}`
-                    : "FAZER O MEU DONATIVO"}{" "}
+                  Ajudar com {formatMoney(amount)}
                   <ArrowRight size={17} />
                 </Button>
               </form>

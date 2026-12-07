@@ -16,6 +16,7 @@
 - [x] Conservar os cinco parâmetros UTM durante a navegação e associá-los ao registo privado do donativo.
 - [x] Carregar o Pixel da Meta apenas quando a verificação regional e de privacidade permitir; deixar PageView, ViewContent e InitiateCheckout a cargo do script UTMify e enviar Purchase só depois de o estado pago chegar pelo webhook assinado da Broski.
 - [x] Mostrar 35, 50, 100 (mais escolhido), 200 e 300 euros, cada um com a frase escolhida pela família, e repetir a frase no donativo.
+- [x] Retirar o campo de outro valor e passar a mostrar 20, 35, 50, 100 (mais escolhido), 200 e 300 euros nessa ordem.
 
 ## Pagamentos Broski
 - [x] Permitir escolher outro método ao voltar ao donativo, preservando o pedido anterior e evitando abandonar pedidos de criação incerta; verificar ambas as direções no computador e no telemóvel sem cobranças reais.
