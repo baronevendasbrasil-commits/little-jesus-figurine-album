@@ -28,3 +28,4 @@
 - [ ] Enviar dados Multibanco por e-mail de todosporguilherme.site: aguarda verificação do domínio de envio.
 - [ ] Testar MB WAY real: aguarda número autorizado do utilizador.
 - [ ] Confirmar receção de notificações no site publicado: aguarda publicação e cadastro do endereço no painel Broski.
+- [ ] Registar na Utmify e na Meta a doação que já consta como paga na Broski, sem duplicações nem conversões fictícias.
