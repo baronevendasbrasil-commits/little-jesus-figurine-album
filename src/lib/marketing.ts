@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const metaPixelId = "2320039262171753";
+// A campanha revela contexto de saúde de uma criança; consentimento não torna estes dados elegíveis para a Meta.
+export const metaCampaignEligible = false;
 
 const nullableTrackingValue = z.string().max(500).nullable();
 export const conversionDonationSchema = z.object({

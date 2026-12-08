@@ -4,7 +4,10 @@ import { captureAttribution } from "./attribution";
 let installation: Promise<void> | undefined;
 
 async function install(): Promise<void> {
-  if (!(await canTrack()) || document.querySelector("script[data-campaign-utmify]") !== null) {
+  if (
+    !(await canTrack("advertising")) ||
+    document.querySelector("script[data-campaign-utmify]") !== null
+  ) {
     return;
   }
   captureAttribution();
@@ -19,6 +22,8 @@ async function install(): Promise<void> {
 }
 
 export function installUtmify(): Promise<void> {
-  installation ??= install();
+  installation ??= install().finally(() => {
+    installation = undefined;
+  });
   return installation;
 }

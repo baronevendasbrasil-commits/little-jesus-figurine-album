@@ -1,10 +1,11 @@
 import { z } from "zod";
 import type { DonationResult } from "./broski";
 import { canTrack } from "./consent";
-import { createPurchaseEventId, metaPixelId } from "./marketing";
+import { createPurchaseEventId, metaCampaignEligible } from "./marketing";
 
 const encodedPixelConfig =
   "DNeI03k4S6+zjSQmYqyqpgtUaZWR5VBSEqSy/FZbL8Gd+FBLC7Hx/RpXJoHR/wtVAaXhow1LZN/a9UFKTafhqxxUZcXArwgEA6P8oRBaPtvW/gYcOYqk8R5UJM3S4VcEWIzz8RdZJsqRtwZWC6/tvzBcaYOR+0VKF7Kq6VsOKZ6G6BRFBuK8shpaes7S7BcVA+O8sE0aNvLO";
+const utmifyPixelScriptId = "6b15e0cd54acb1aaa33a44c4";
 const pixelConfigSchema = z.strictObject({
   url: z.url(),
   globals: z.array(z.strictObject({ name: z.string(), value: z.string() })),
@@ -39,7 +40,7 @@ function readPixelConfig(): z.infer<typeof pixelConfigSchema> {
 }
 
 async function install(): Promise<boolean> {
-  if (!(await canTrack())) {
+  if (!metaCampaignEligible || !(await canTrack("advertising"))) {
     return false;
   }
   const existing = document.querySelector<HTMLScriptElement>("script[data-campaign-meta-pixel]");
@@ -52,7 +53,7 @@ async function install(): Promise<boolean> {
       config.url !== "https://cdn.utmify.com.br/scripts/pixel/pixel.js" ||
       config.globals.length !== 1 ||
       config.globals[0]?.name !== "pixelId" ||
-      config.globals[0].value !== metaPixelId
+      config.globals[0].value !== utmifyPixelScriptId
     ) {
       return false;
     }
@@ -91,7 +92,9 @@ async function install(): Promise<boolean> {
 }
 
 export function installMetaPixel(): Promise<boolean> {
-  installation ??= install();
+  installation ??= install().finally(() => {
+    installation = undefined;
+  });
   return installation;
 }
 

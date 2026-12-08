@@ -12,9 +12,10 @@
 - [x] Mostrar quanto falta para o objetivo e repetir o valor escolhido no botão de donativo.
 - [x] Explicar o processo em três passos e responder às dúvidas mais frequentes.
 - [x] Acrescentar partilha por Facebook e por e-mail além do WhatsApp.
-- [x] Manter o código de divulgação ligado só depois da verificação de região e privacidade.
+- [x] Mostrar banner de cookies a todos os visitantes, com escolhas separadas, preferência persistente e definições acessíveis em todas as páginas.
+- [x] Bloquear Utmify, UTMs e identificadores antes da escolha; carregar a Utmify só após aceitação explícita e manter tudo desativado após recusa ou retirada.
 - [x] Conservar os cinco parâmetros UTM durante a navegação e associá-los ao registo privado do donativo.
-- [x] Carregar o Pixel da Meta apenas quando a verificação regional e de privacidade permitir; deixar PageView, ViewContent e InitiateCheckout a cargo do script UTMify e enviar Purchase só depois de o estado pago chegar pelo webhook assinado da Broski.
+- [x] Manter o Pixel e a API de Conversões da Meta desativados porque a campanha revela contexto de saúde infantil; o consentimento não altera esta restrição.
 - [x] Mostrar 35, 50, 100 (mais escolhido), 200 e 300 euros, cada um com a frase escolhida pela família, e repetir a frase no donativo.
 - [x] Retirar o campo de outro valor e passar a mostrar 20, 35, 50, 100 (mais escolhido), 200 e 300 euros nessa ordem.
 
@@ -31,4 +32,4 @@
 - [x] Recuperar seis pagamentos aprovados na Broski que estavam pendentes no site, usando os dados reais da API e sem novas cobranças.
 - [x] Validar as credenciais da Utmify e da Meta e ligar o envio automático de compras confirmadas, com deduplicação e apenas quando o rastreio foi autorizado.
 - [ ] Enviar retroativamente as seis doações antigas à Utmify e à Meta: bloqueado porque esses pedidos não têm autorização de rastreio guardada.
-- [ ] Confirmar a primeira compra elegível recebida pela Utmify e pela Meta depois da publicação: aguarda uma nova doação paga com rastreio autorizado.
+- [ ] Confirmar a primeira compra elegível recebida pela Utmify depois da publicação: aguarda uma nova doação paga com consentimento publicitário explícito; a Meta continua desativada pela natureza dos dados.

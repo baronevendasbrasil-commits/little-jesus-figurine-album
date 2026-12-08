@@ -45,7 +45,7 @@ function readCookie(name: string): string | undefined {
 }
 
 export function readAttribution(): Attribution | undefined {
-  if (readChoice() === "denied") {
+  if (readChoice("advertising") !== "granted") {
     return undefined;
   }
   try {

@@ -14,7 +14,7 @@ import {
 import { donationThankYou, formatMoney, tierForAmount } from "@/lib/campaign";
 import { readAttribution } from "@/lib/attribution";
 import { trackConfirmedPurchase, trackInitiateCheckout } from "@/lib/meta-pixel";
-import { canTrack } from "@/lib/consent";
+import { canTrack, onConsentChange } from "@/lib/consent";
 import {
   canChangeDonationMethod,
   donationSchema,
@@ -68,12 +68,16 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
     let active = true;
     setNow(Date.now());
     setTrackingAllowed(false);
-    void canTrack().then((allowed) => {
-      if (active) {
-        setTrackingAllowed(allowed);
-      }
-      return null;
-    });
+    const updateTracking = (): void => {
+      void canTrack("advertising").then((allowed) => {
+        if (active) {
+          setTrackingAllowed(allowed);
+        }
+        return null;
+      });
+    };
+    updateTracking();
+    const unsubscribeConsent = onConsentChange(updateTracking);
     void configuration()
       .then((config) => {
         if (active) {
@@ -108,6 +112,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
     }
     return () => {
       active = false;
+      unsubscribeConsent();
     };
   }, [open, configuration, check]);
 

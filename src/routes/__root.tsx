@@ -15,6 +15,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { installUtmify } from "../lib/utmify";
 import { installMetaPixel } from "../lib/meta-pixel";
 import { onConsentChange, readChoice } from "../lib/consent";
+import { consentDefaults } from "../lib/consent-defaults";
+import { CookieConsent } from "../components/cookie-consent";
 
 function NotFoundComponent() {
   return (
@@ -77,6 +79,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
+    scripts: [{ children: consentDefaults }],
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
@@ -123,7 +126,8 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <div id="site-content">{children}</div>
+        <CookieConsent />
         <Scripts />
       </body>
     </html>
@@ -136,9 +140,12 @@ function RootComponent() {
     void installUtmify();
     void installMetaPixel();
     return onConsentChange(() => {
-      if (readChoice() === "denied") {
+      if (readChoice("advertising") === "denied") {
         window.location.reload();
+        return;
       }
+      void installUtmify();
+      void installMetaPixel();
     });
   }, []);
 
@@ -146,11 +153,6 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <div className="container-campaign py-6 pb-24 text-center text-xs text-muted-foreground">
-        <Link to="/privacidade" className="underline">
-          Privacidade e publicidade
-        </Link>
-      </div>
     </QueryClientProvider>
   );
 }

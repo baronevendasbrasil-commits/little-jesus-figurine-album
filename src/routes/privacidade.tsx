@@ -1,6 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
-import { refuseAdvertising } from "@/lib/consent";
 
 export const Route = createFileRoute("/privacidade")({
   head: () => ({
@@ -41,6 +39,14 @@ function PrivacyPage() {
         </p>
       </section>
       <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Análise de visitas</h2>
+        <p>
+          Contamos as páginas visitadas sem identificar quem nos visita. Se aceitar a análise,
+          também medimos cliques e outras ações para melhorar o site. Esta escolha é independente
+          da publicidade e pode ser alterada em “Definições de cookies”.
+        </p>
+      </section>
+      <section className="space-y-3">
         <h2 className="text-xl font-semibold">Origem dos anúncios</h2>
         <p>
           Utilizamos a Utmify para conservar parâmetros de origem de anúncios, como campanha,
@@ -50,29 +56,25 @@ function PrivacyPage() {
           ativo, os parâmetros UTM e os identificadores de clique também ficam associados ao pedido
           nos registos privados da campanha, para sabermos que divulgação trouxe o donativo. Depois
           de uma confirmação assinada da Broski, a Utmify recebe a venda com o nome, o e-mail, o
-          montante e a origem publicitária guardada. O Pixel da Meta pode registar PageView,
-          ViewContent e InitiateCheckout. O evento Purchase só é enviado depois dessa confirmação e
-          inclui o montante, a moeda e o identificador do pedido; o envio pelo servidor pode incluir
-          o e-mail transformado num código ilegível, o endereço IP, o navegador e os identificadores
-          de clique, quando disponíveis. O mesmo identificador é usado no navegador e no servidor
-          para evitar duplicações. Estes envios só ocorrem quando o rastreio publicitário estava
-          autorizado no momento do donativo.
+          montante e a origem publicitária guardada. Este envio só ocorre quando o rastreio
+          publicitário estava autorizado no momento do donativo. O Pixel e a API de Conversões da
+          Meta permanecem desativados: a campanha revela contexto de saúde de uma criança e o
+          consentimento não torna estes dados elegíveis para envio à Meta.
         </p>
         <p>
-          O rastreio publicitário fica desativado na União Europeia e no Espaço Económico Europeu,
-          Reino Unido, Suíça, Canadá e quando não conseguimos confirmar a sua localização. Também
-          respeitamos o sinal Global Privacy Control do navegador e recusas anteriores. Não
-          apresentamos um aviso para pedir autorização nessas regiões.
+          Na primeira visita, apresentamos um aviso a todas as pessoas. A Utmify, a captura de
+          parâmetros de origem e os identificadores de clique ficam bloqueados até que autorize
+          especificamente a publicidade. Aceitar a análise não autoriza a publicidade.
+          Também respeitamos o sinal Global Privacy Control do navegador e as recusas anteriores.
         </p>
         <p>
-          Pode desativar o rastreio publicitário neste navegador abaixo. A página será carregada
-          novamente para interromper o script; isto não interfere na escolha do montante. O
+          Pode aceitar, recusar ou alterar cada finalidade em “Definições de cookies”, disponível
+          no rodapé de todas as páginas. Ao retirar a autorização, a página volta a carregar para
+          interromper os scripts; isto não interfere na escolha do montante nem no pagamento. A
+          escolha fica guardada neste navegador com a data e a versão do aviso apresentado. O
           alojamento também utiliza um cookie necessário para manter a versão da página durante a
           visita.
         </p>
-        <Button variant="outline" onClick={refuseAdvertising}>
-          Desativar rastreio publicitário
-        </Button>
       </section>
     </main>
   );

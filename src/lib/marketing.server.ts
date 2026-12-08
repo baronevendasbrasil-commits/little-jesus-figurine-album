@@ -4,6 +4,7 @@ import {
   buildUtmifyOrder,
   canReportConfirmedDonation,
   conversionDonationSchema,
+  metaCampaignEligible,
 } from "./marketing";
 import type { ConversionDonation } from "./marketing";
 
@@ -104,9 +105,11 @@ export async function reportConfirmedDonation(
         : sendUtmify(donation, credentials.utmifyToken)
       : Promise.resolve<DeliveryResult>({ state: "already_sent", error: null }),
     donation.meta_reported_at === null
-      ? credentials.metaAccessToken === undefined
-        ? Promise.resolve<DeliveryResult>({ state: "not_configured", error: null })
-        : sendMeta(donation, credentials.metaAccessToken, credentials.metaPixelId)
+      ? metaCampaignEligible
+        ? credentials.metaAccessToken === undefined
+          ? Promise.resolve<DeliveryResult>({ state: "not_configured", error: null })
+          : sendMeta(donation, credentials.metaAccessToken, credentials.metaPixelId)
+        : Promise.resolve<DeliveryResult>({ state: "skipped", error: null })
       : Promise.resolve<DeliveryResult>({ state: "already_sent", error: null }),
   ]);
 

@@ -65,8 +65,8 @@ them unused.
 
 ## Advertising
 
-- Load the existing attribution tag only after hydration and a fail-closed region/privacy check; attribution never proves payment.
-- Report only Broski-confirmed paid donations to Utmify and Meta when advertising was permitted at donation time; use the same purchase event ID in the browser and server, and keep per-platform delivery receipts to prevent duplicates.
+- Ask every visitor for separate analytics and advertising consent before loading attribution tags or capturing identifiers; honor Global Privacy Control, persistent choices and withdrawal without blocking donations.
+- Report only Broski-confirmed paid donations to Utmify when advertising was permitted at donation time, and keep delivery receipts to prevent duplicates; keep Meta Pixel and CAPI disabled because the campaign reveals a child's health context, which consent does not make eligible.
 
 ## Broski payments
 

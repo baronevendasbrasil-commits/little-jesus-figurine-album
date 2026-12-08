@@ -1,28 +1,46 @@
-import { describe, expect, it } from "vitest";
-import { permitsAdvertising } from "./consent";
+import { beforeEach, describe, expect, it } from "vitest";
+import { canTrack, needsAnswer, readChoice, saveChoices } from "./consent";
 
-describe("Utmify sem aviso de consentimento", () => {
-  it("permite localização brasileira confirmada no domínio correto", () => {
-    expect(permitsAdvertising("h=todosporguilherme.site\nloc=BR\n", "todosporguilherme.site")).toBe(
-      true,
-    );
+beforeEach(() => {
+  localStorage.clear();
+  window.consentAskEverywhere = true;
+});
+
+describe("consentimento de cookies", () => {
+  it("bloqueia análise e publicidade antes da primeira escolha", async () => {
+    expect(await needsAnswer(["analytics", "advertising"])).toBe(true);
+    expect(await canTrack("analytics")).toBe(false);
+    expect(await canTrack("advertising")).toBe(false);
   });
-  it("bloqueia regiões de consentimento", () => {
-    for (const country of ["PT", "DE", "GB", "CH", "CA", "NO"]) {
-      expect(
-        permitsAdvertising(`h=todosporguilherme.site\nloc=${country}\n`, "todosporguilherme.site"),
-      ).toBe(false);
-    }
+
+  it("aceitar publicidade não substitui uma escolha separada de análise", async () => {
+    saveChoices({ advertising: "granted" });
+    expect(readChoice("advertising")).toBe("granted");
+    expect(readChoice("analytics")).toBeNull();
+    expect(await canTrack("advertising")).toBe(true);
+    expect(await canTrack("analytics")).toBe(false);
+    expect(await needsAnswer(["analytics", "advertising"])).toBe(true);
   });
-  it("bloqueia localização desconhecida, resposta inválida e host divergente", () => {
-    for (const trace of [
-      "",
-      "h=todosporguilherme.site\nloc=XX",
-      "h=todosporguilherme.site\nloc=T1",
-      "h=outro.site\nloc=BR",
-      "<html>404</html>",
-    ]) {
-      expect(permitsAdvertising(trace, "todosporguilherme.site")).toBe(false);
-    }
+
+  it("guarda aceitação explícita e deixa de mostrar o aviso inicial", async () => {
+    saveChoices({ analytics: "granted", advertising: "granted" });
+    expect(await needsAnswer(["analytics", "advertising"])).toBe(false);
+    expect(localStorage.getItem("cookie_consent_advertising")).toContain('"choice":"granted"');
+    expect(localStorage.getItem("cookie_consent_advertising")).toContain('"notice":"2026-12-08"');
+    expect(localStorage.getItem("cookie_consent_analytics")).toContain('"choice":"granted"');
+  });
+
+  it("recusar tudo mantém os dois fins desativados", async () => {
+    saveChoices({ analytics: "denied", advertising: "denied" });
+    expect(await canTrack("analytics")).toBe(false);
+    expect(await canTrack("advertising")).toBe(false);
+    expect(await needsAnswer(["analytics", "advertising"])).toBe(false);
+  });
+
+  it("uma retirada posterior bloqueia imediatamente a publicidade", async () => {
+    saveChoices({ analytics: "granted", advertising: "granted" });
+    saveChoices({ advertising: "denied" });
+    expect(await canTrack("advertising")).toBe(false);
+    expect(await canTrack("analytics")).toBe(true);
   });
 });

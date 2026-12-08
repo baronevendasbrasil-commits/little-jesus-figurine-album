@@ -10,7 +10,6 @@ import {
   voucherSchema,
 } from "./broski";
 import type { DonationInput, DonationOutcome, DonationResult } from "./broski";
-import { permitsAdvertising } from "./consent";
 
 export const hashDonationToken = createServerOnlyFn(async (token: string): Promise<string> => {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
@@ -79,10 +78,7 @@ export const createDonation = createServerOnlyFn(
   async (input: DonationInput): Promise<DonationOutcome> => {
     const data = donationSchema.parse(input);
     const request = getRequest();
-    const hostname = new URL(request.url).hostname;
-    const country = request.headers.get("cf-ipcountry") ?? "XX";
-    const trackingAllowed =
-      data.tracking_allowed && permitsAdvertising(`h=${hostname}\nloc=${country}`, hostname);
+    const trackingAllowed = data.tracking_allowed;
     const key = process.env["BROSKI_SECRET_KEY"];
     if (key === undefined || !broskiReady()) {
       return {
