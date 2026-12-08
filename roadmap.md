@@ -31,3 +31,4 @@
 - [x] Recuperar seis pagamentos aprovados na Broski que estavam pendentes no site, usando os dados reais da API e sem novas cobranças.
 - [x] Validar as credenciais da Utmify e da Meta e ligar o envio automático de compras confirmadas, com deduplicação e apenas quando o rastreio foi autorizado.
 - [ ] Enviar retroativamente as seis doações antigas à Utmify e à Meta: bloqueado porque esses pedidos não têm autorização de rastreio guardada.
+- [ ] Confirmar a primeira compra elegível recebida pela Utmify e pela Meta depois da publicação: aguarda uma nova doação paga com rastreio autorizado.
