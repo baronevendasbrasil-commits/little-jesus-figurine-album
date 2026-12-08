@@ -27,7 +27,7 @@
 
 - [ ] Enviar dados Multibanco por e-mail de todosporguilherme.site: aguarda verificação do domínio de envio.
 - [ ] Testar MB WAY real: aguarda número autorizado do utilizador.
-- [ ] Confirmar receção de notificações no site publicado: endereço já cadastrado; falta validar depois da publicação.
+- [x] Confirmar no site publicado a receção de uma notificação Broski assinada, reutilizando um pagamento real sem criar cobrança.
 - [x] Recuperar seis pagamentos aprovados na Broski que estavam pendentes no site, usando os dados reais da API e sem novas cobranças.
 - [x] Validar as credenciais da Utmify e da Meta e ligar o envio automático de compras confirmadas, com deduplicação e apenas quando o rastreio foi autorizado.
 - [ ] Enviar retroativamente as seis doações antigas à Utmify e à Meta: bloqueado porque esses pedidos não têm autorização de rastreio guardada.
