@@ -177,7 +177,7 @@ export function CookieConsent(): ReactElement {
               </span>
               <div>
                 <h2 id="cookie-consent-title">
-                  {settings ? "Definições de cookies" : "A sua privacidade"}
+                  {settings ? "Definições de cookies" : "A sua escolha"}
                 </h2>
                 <p>Escolha o que autoriza neste navegador.</p>
               </div>
@@ -200,7 +200,7 @@ export function CookieConsent(): ReactElement {
                 <div className="consent-setting">
                   <div>
                     <strong>Análise, fornecida pela Lovable</strong>
-                    <p>Mede visitas, cliques e outras ações para ajudar a melhorar o site.</p>
+                    <p>Mede visitas e cliques para ajudar a melhorar o site.</p>
                   </div>
                   <Switch
                     aria-label="Permitir análise"
@@ -233,14 +233,10 @@ export function CookieConsent(): ReactElement {
               </div>
             ) : (
               <div id="cookie-consent-description" className="consent-copy">
+                <p>Contamos visitas sem o identificar. Se aceitar, também medimos os cliques.</p>
                 <p>
-                  Contamos as visitas sem identificar quem nos visita. Se aceitar, também medimos
-                  cliques e outras ações.
-                </p>
-                <p>
-                  Com a sua autorização, a publicidade utiliza cookies e identificadores para medir
-                  a origem das visitas e os donativos confirmados, e para avaliar e otimizar a
-                  divulgação da campanha.
+                  Com a sua autorização, a publicidade utiliza cookies para relacionar a origem das
+                  visitas com os donativos confirmados.
                 </p>
                 <p>
                   Pode alterar ou retirar a autorização em Definições de cookies. Consulte a{" "}
@@ -249,7 +245,7 @@ export function CookieConsent(): ReactElement {
                   </Link>
                   .
                 </p>
-                <p>Isto ajuda-nos a melhorar o site e a medir a nossa publicidade.</p>
+                <p>Isto ajuda-nos a melhorar o site e a deixar a navegação mais tranquila.</p>
                 <div className="consent-actions">
                   <button
                     type="button"
