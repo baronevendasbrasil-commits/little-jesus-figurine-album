@@ -5,6 +5,7 @@ import {
   orderSchema,
   verifyBroskiSignature,
 } from "@/lib/broski";
+import { metaPixelId } from "@/lib/marketing";
 
 export const Route = createFileRoute("/api/public/broski")({
   server: {
@@ -69,6 +70,17 @@ export const Route = createFileRoute("/api/public/broski")({
           });
           if (result.error !== null) {
             return new Response("Confirmation unavailable", { status: 503 });
+          }
+          if (event.type === "order.paid") {
+            const { reportConfirmedDonation } = await import("@/lib/marketing.server");
+            const report = await reportConfirmedDonation(order.external_reference, order.id, {
+              utmifyToken: process.env["UTMIFY_API_TOKEN"],
+              metaAccessToken: process.env["META_ACCESS_TOKEN"],
+              metaPixelId,
+            });
+            if (report.utmify === "failed" || report.meta === "failed") {
+              return new Response("Conversion reporting unavailable", { status: 503 });
+            }
           }
           return Response.json({ received: true });
         } catch {

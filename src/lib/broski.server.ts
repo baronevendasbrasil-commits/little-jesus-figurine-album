@@ -115,11 +115,22 @@ export const createDonation = createServerOnlyFn(
         amount_cents: Math.round(data.amount * 100),
         method: data.method,
         external_reference: reference,
-        utm_source: data.attribution?.utm_source ?? null,
-        utm_medium: data.attribution?.utm_medium ?? null,
-        utm_campaign: data.attribution?.utm_campaign ?? null,
-        utm_content: data.attribution?.utm_content ?? null,
-        utm_term: data.attribution?.utm_term ?? null,
+        utm_source: data.tracking_allowed ? (data.attribution?.utm_source ?? null) : null,
+        utm_medium: data.tracking_allowed ? (data.attribution?.utm_medium ?? null) : null,
+        utm_campaign: data.tracking_allowed ? (data.attribution?.utm_campaign ?? null) : null,
+        utm_content: data.tracking_allowed ? (data.attribution?.utm_content ?? null) : null,
+        utm_term: data.tracking_allowed ? (data.attribution?.utm_term ?? null) : null,
+        src: data.tracking_allowed ? (data.attribution?.src ?? null) : null,
+        sck: data.tracking_allowed ? (data.attribution?.sck ?? null) : null,
+        fbc: data.tracking_allowed ? (data.attribution?.fbc ?? null) : null,
+        fbp: data.tracking_allowed ? (data.attribution?.fbp ?? null) : null,
+        tracking_allowed: data.tracking_allowed,
+        client_user_agent: data.tracking_allowed
+          ? getRequest().headers.get("user-agent")?.slice(0, 500)
+          : null,
+        client_ip_address: data.tracking_allowed
+          ? getRequest().headers.get("cf-connecting-ip")?.slice(0, 64)
+          : null,
       });
       if (inserted.error !== null) {
         return {
@@ -267,7 +278,9 @@ export const resumeDonation = createServerOnlyFn(
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const result = await supabaseAdmin
       .from("broski_donations")
-      .select("request_payload,utm_source,utm_medium,utm_campaign,utm_content,utm_term")
+      .select(
+        "request_payload,utm_source,utm_medium,utm_campaign,utm_content,utm_term,src,sck,fbc,fbp,tracking_allowed",
+      )
       .eq("access_hash", await hashDonationToken(token))
       .single();
     if (result.error !== null) {
@@ -286,6 +299,11 @@ export const resumeDonation = createServerOnlyFn(
         utm_campaign: z.string().nullable(),
         utm_content: z.string().nullable(),
         utm_term: z.string().nullable(),
+        src: z.string().nullable(),
+        sck: z.string().nullable(),
+        fbc: z.string().nullable(),
+        fbp: z.string().nullable(),
+        tracking_allowed: z.boolean(),
       })
       .parse(result.data);
     const payload = saved.request_payload;
@@ -295,25 +313,40 @@ export const resumeDonation = createServerOnlyFn(
       name: payload.customer.name,
       email: payload.customer.email,
       method: payload.method,
+      tracking_allowed: saved.tracking_allowed,
     };
     if (payload.phone !== undefined) {
       input.phone = payload.phone;
     }
     const attribution: NonNullable<DonationInput["attribution"]> = {};
-    if (saved.utm_source !== null) {
-      attribution.utm_source = saved.utm_source;
-    }
-    if (saved.utm_medium !== null) {
-      attribution.utm_medium = saved.utm_medium;
-    }
-    if (saved.utm_campaign !== null) {
-      attribution.utm_campaign = saved.utm_campaign;
-    }
-    if (saved.utm_content !== null) {
-      attribution.utm_content = saved.utm_content;
-    }
-    if (saved.utm_term !== null) {
-      attribution.utm_term = saved.utm_term;
+    if (saved.tracking_allowed) {
+      if (saved.utm_source !== null) {
+        attribution.utm_source = saved.utm_source;
+      }
+      if (saved.utm_medium !== null) {
+        attribution.utm_medium = saved.utm_medium;
+      }
+      if (saved.utm_campaign !== null) {
+        attribution.utm_campaign = saved.utm_campaign;
+      }
+      if (saved.utm_content !== null) {
+        attribution.utm_content = saved.utm_content;
+      }
+      if (saved.utm_term !== null) {
+        attribution.utm_term = saved.utm_term;
+      }
+      if (saved.src !== null) {
+        attribution.src = saved.src;
+      }
+      if (saved.sck !== null) {
+        attribution.sck = saved.sck;
+      }
+      if (saved.fbc !== null) {
+        attribution.fbc = saved.fbc;
+      }
+      if (saved.fbp !== null) {
+        attribution.fbp = saved.fbp;
+      }
     }
     if (Object.keys(attribution).length > 0) {
       input.attribution = attribution;

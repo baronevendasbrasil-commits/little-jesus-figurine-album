@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { DonationResult } from "./broski";
 import { canTrack } from "./consent";
+import { createPurchaseEventId, metaPixelId } from "./marketing";
 
 const encodedPixelConfig =
   "DNeI03k4S6+zjSQmYqyqpgtUaZWR5VBSEqSy/FZbL8Gd+FBLC7Hx/RpXJoHR/wtVAaXhow1LZN/a9UFKTafhqxxUZcXArwgEA6P8oRBaPtvW/gYcOYqk8R5UJM3S4VcEWIzz8RdZJsqRtwZWC6/tvzBcaYOR+0VKF7Kq6VsOKZ6G6BRFBuK8shpaes7S7BcVA+O8sE0aNvLO";
@@ -50,7 +51,8 @@ async function install(): Promise<boolean> {
     if (
       config.url !== "https://cdn.utmify.com.br/scripts/pixel/pixel.js" ||
       config.globals.length !== 1 ||
-      config.globals[0]?.name !== "pixelId"
+      config.globals[0]?.name !== "pixelId" ||
+      config.globals[0].value !== metaPixelId
     ) {
       return false;
     }
@@ -111,11 +113,6 @@ export async function trackInitiateCheckout(): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-async function createPurchaseEventId(token: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function waitForPixelTracker(): Promise<PixelTracker | null> {

@@ -52,6 +52,7 @@ export const donationSchema = z
     method: methodSchema,
     phone: z.string().max(20).transform(normalizePhone).optional(),
     attribution: attributionSchema.optional(),
+    tracking_allowed: z.boolean().default(false),
   })
   .superRefine((data, context) => {
     if (data.method === "mbway") {

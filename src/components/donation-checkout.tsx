@@ -14,6 +14,7 @@ import {
 import { donationThankYou, formatMoney, tierForAmount } from "@/lib/campaign";
 import { readAttribution } from "@/lib/attribution";
 import { trackConfirmedPurchase, trackInitiateCheckout } from "@/lib/meta-pixel";
+import { canTrack } from "@/lib/consent";
 import {
   canChangeDonationMethod,
   donationSchema,
@@ -47,6 +48,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
   const [retryAt, setRetryAt] = useState(0);
   const [copied, setCopied] = useState(false);
   const [recovering, setRecovering] = useState(false);
+  const [trackingAllowed, setTrackingAllowed] = useState(false);
   const pendingInput = useRef<DonationInput | null>(null);
   const checkoutEventSent = useRef(false);
   const create = useServerFn(startDonation);
@@ -65,6 +67,13 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
     }
     let active = true;
     setNow(Date.now());
+    setTrackingAllowed(false);
+    void canTrack().then((allowed) => {
+      if (active) {
+        setTrackingAllowed(allowed);
+      }
+      return null;
+    });
     void configuration()
       .then((config) => {
         if (active) {
@@ -230,6 +239,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
       name,
       email,
       method,
+      tracking_allowed: trackingAllowed,
     };
     if (method === "mbway") {
       input.phone = normalizePhone(phone);

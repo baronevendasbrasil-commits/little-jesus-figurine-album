@@ -47,13 +47,16 @@ function PrivacyPage() {
           conteúdo e identificadores de clique, no armazenamento do navegador por até sete dias e
           acrescentá-los às ligações e formulários. Isto permite relacionar visitas à publicidade. O
           script não confirma pagamentos nem regista vendas por si só. Quando este rastreio está
-          ativo, os cinco parâmetros UTM também ficam associados ao pedido nos registos privados da
-          campanha, para sabermos que divulgação trouxe o donativo. O Pixel da Meta pode registar
-          PageView, ViewContent e InitiateCheckout. O evento Purchase só é enviado depois de a
-          confirmação do pagamento chegar pelo webhook assinado da Broski e inclui o montante e a
-          moeda; esta implementação não envia o nome, o e-mail ou o telefone do doador nesse evento.
-          O Pixel também pode tratar dados técnicos da visita, como o endereço da página e
-          identificadores/cookies do navegador, de acordo com o funcionamento da Meta e da UTMify.
+          ativo, os parâmetros UTM e os identificadores de clique também ficam associados ao pedido
+          nos registos privados da campanha, para sabermos que divulgação trouxe o donativo. Depois
+          de uma confirmação assinada da Broski, a Utmify recebe a venda com o nome, o e-mail, o
+          montante e a origem publicitária guardada. O Pixel da Meta pode registar PageView,
+          ViewContent e InitiateCheckout. O evento Purchase só é enviado depois dessa confirmação e
+          inclui o montante, a moeda e o identificador do pedido; o envio pelo servidor pode incluir
+          o e-mail transformado num código ilegível, o endereço IP, o navegador e os identificadores
+          de clique, quando disponíveis. O mesmo identificador é usado no navegador e no servidor
+          para evitar duplicações. Estes envios só ocorrem quando o rastreio publicitário estava
+          autorizado no momento do donativo.
         </p>
         <p>
           O rastreio publicitário fica desativado na União Europeia e no Espaço Económico Europeu,

@@ -19,6 +19,8 @@ export type Database = {
           access_hash: string
           amount_cents: number
           amount_refunded: number
+          client_ip_address: string | null
+          client_user_agent: string | null
           confirmed_at: string | null
           created_at: string
           creation_attempts: number
@@ -28,8 +30,12 @@ export type Database = {
           donor_email: string
           donor_name: string
           external_reference: string
+          fbc: string | null
+          fbp: string | null
           id: string
           last_event_created: number
+          meta_report_error: string | null
+          meta_reported_at: string | null
           method: string
           multibanco: Json | null
           provider_id: string | null
@@ -37,18 +43,25 @@ export type Database = {
           request_hash: string
           request_payload: NonNullable<Json>
           retry_until: string | null
+          sck: string | null
+          src: string | null
           status: string
+          tracking_allowed: boolean
           utm_campaign: string | null
           utm_content: string | null
           utm_medium: string | null
           utm_source: string | null
           utm_term: string | null
+          utmify_report_error: string | null
+          utmify_reported_at: string | null
         }
         ComputedFields: never
         Insert: {
           access_hash: string
           amount_cents: number
           amount_refunded?: number
+          client_ip_address?: string | null
+          client_user_agent?: string | null
           confirmed_at?: string | null
           created_at?: string
           creation_attempts?: number
@@ -58,8 +71,12 @@ export type Database = {
           donor_email: string
           donor_name: string
           external_reference: string
+          fbc?: string | null
+          fbp?: string | null
           id: string
           last_event_created?: number
+          meta_report_error?: string | null
+          meta_reported_at?: string | null
           method: string
           multibanco?: Json | null
           provider_id?: string | null
@@ -67,17 +84,24 @@ export type Database = {
           request_hash: string
           request_payload: NonNullable<Json>
           retry_until?: string | null
+          sck?: string | null
+          src?: string | null
           status?: string
+          tracking_allowed?: boolean
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
           utm_term?: string | null
+          utmify_report_error?: string | null
+          utmify_reported_at?: string | null
         }
         Update: {
           access_hash?: string
           amount_cents?: number
           amount_refunded?: number
+          client_ip_address?: string | null
+          client_user_agent?: string | null
           confirmed_at?: string | null
           created_at?: string
           creation_attempts?: number
@@ -87,8 +111,12 @@ export type Database = {
           donor_email?: string
           donor_name?: string
           external_reference?: string
+          fbc?: string | null
+          fbp?: string | null
           id?: string
           last_event_created?: number
+          meta_report_error?: string | null
+          meta_reported_at?: string | null
           method?: string
           multibanco?: Json | null
           provider_id?: string | null
@@ -96,12 +124,17 @@ export type Database = {
           request_hash?: string
           request_payload?: NonNullable<Json>
           retry_until?: string | null
+          sck?: string | null
+          src?: string | null
           status?: string
+          tracking_allowed?: boolean
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
           utm_term?: string | null
+          utmify_report_error?: string | null
+          utmify_reported_at?: string | null
         }
         Relationships: []
       }

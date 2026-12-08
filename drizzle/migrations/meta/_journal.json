@@ -29,6 +29,13 @@
       "when": 1796598872587,
       "tag": "0003_donation_ad_origin",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796763790717,
+      "tag": "0004_track_confirmed_donation_conversions",
+      "breakpoints": true
     }
   ]
 }

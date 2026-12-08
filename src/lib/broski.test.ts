@@ -43,6 +43,10 @@ describe("Donativos Broski", () => {
       "+351912345678",
     );
   });
+  it("bloqueia o envio publicitário por omissão e conserva uma autorização explícita", () => {
+    expect(donationSchema.parse(base).tracking_allowed).toBe(false);
+    expect(donationSchema.parse({ ...base, tracking_allowed: true }).tracking_allowed).toBe(true);
+  });
   it("exige nome e e-mail, sem CPF, NIF ou morada", () => {
     expect(donationSchema.safeParse(base).success).toBe(true);
     expect(donationSchema.safeParse({ ...base, name: "" }).success).toBe(false);
