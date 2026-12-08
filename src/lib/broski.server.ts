@@ -10,6 +10,7 @@ import {
   voucherSchema,
 } from "./broski";
 import type { DonationInput, DonationOutcome, DonationResult } from "./broski";
+import { permitsAdvertising } from "./consent";
 
 export const hashDonationToken = createServerOnlyFn(async (token: string): Promise<string> => {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
@@ -77,6 +78,11 @@ function paymentError(code: string): string {
 export const createDonation = createServerOnlyFn(
   async (input: DonationInput): Promise<DonationOutcome> => {
     const data = donationSchema.parse(input);
+    const request = getRequest();
+    const hostname = new URL(request.url).hostname;
+    const country = request.headers.get("cf-ipcountry") ?? "XX";
+    const trackingAllowed =
+      data.tracking_allowed && permitsAdvertising(`h=${hostname}\nloc=${country}`, hostname);
     const key = process.env["BROSKI_SECRET_KEY"];
     if (key === undefined || !broskiReady()) {
       return {
@@ -102,7 +108,7 @@ export const createDonation = createServerOnlyFn(
     let payload: string;
     if (previous.data === null) {
       const reference = `donativo-${data.token}`;
-      const requestPayload = buildBroskiPayload(data, new URL("/", getRequest().url).href);
+      const requestPayload = buildBroskiPayload(data, new URL("/", request.url).href);
       payload = JSON.stringify(requestPayload);
       const inserted = await supabaseAdmin.from("broski_donations").insert({
         id: data.token,
@@ -115,21 +121,21 @@ export const createDonation = createServerOnlyFn(
         amount_cents: Math.round(data.amount * 100),
         method: data.method,
         external_reference: reference,
-        utm_source: data.tracking_allowed ? (data.attribution?.utm_source ?? null) : null,
-        utm_medium: data.tracking_allowed ? (data.attribution?.utm_medium ?? null) : null,
-        utm_campaign: data.tracking_allowed ? (data.attribution?.utm_campaign ?? null) : null,
-        utm_content: data.tracking_allowed ? (data.attribution?.utm_content ?? null) : null,
-        utm_term: data.tracking_allowed ? (data.attribution?.utm_term ?? null) : null,
-        src: data.tracking_allowed ? (data.attribution?.src ?? null) : null,
-        sck: data.tracking_allowed ? (data.attribution?.sck ?? null) : null,
-        fbc: data.tracking_allowed ? (data.attribution?.fbc ?? null) : null,
-        fbp: data.tracking_allowed ? (data.attribution?.fbp ?? null) : null,
-        tracking_allowed: data.tracking_allowed,
-        client_user_agent: data.tracking_allowed
-          ? getRequest().headers.get("user-agent")?.slice(0, 500)
+        utm_source: trackingAllowed ? (data.attribution?.utm_source ?? null) : null,
+        utm_medium: trackingAllowed ? (data.attribution?.utm_medium ?? null) : null,
+        utm_campaign: trackingAllowed ? (data.attribution?.utm_campaign ?? null) : null,
+        utm_content: trackingAllowed ? (data.attribution?.utm_content ?? null) : null,
+        utm_term: trackingAllowed ? (data.attribution?.utm_term ?? null) : null,
+        src: trackingAllowed ? (data.attribution?.src ?? null) : null,
+        sck: trackingAllowed ? (data.attribution?.sck ?? null) : null,
+        fbc: trackingAllowed ? (data.attribution?.fbc ?? null) : null,
+        fbp: trackingAllowed ? (data.attribution?.fbp ?? null) : null,
+        tracking_allowed: trackingAllowed,
+        client_user_agent: trackingAllowed
+          ? (request.headers.get("user-agent")?.slice(0, 500) ?? null)
           : null,
-        client_ip_address: data.tracking_allowed
-          ? getRequest().headers.get("cf-connecting-ip")?.slice(0, 64)
+        client_ip_address: trackingAllowed
+          ? (request.headers.get("cf-connecting-ip")?.slice(0, 64) ?? null)
           : null,
       });
       if (inserted.error !== null) {

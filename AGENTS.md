@@ -66,6 +66,7 @@ them unused.
 ## Advertising
 
 - Load the existing attribution tag only after hydration and a fail-closed region/privacy check; attribution never proves payment.
+- Report only Broski-confirmed paid donations to Utmify and Meta when advertising was permitted at donation time; use the same purchase event ID in the browser and server, and keep per-platform delivery receipts to prevent duplicates.
 
 ## Broski payments
 
