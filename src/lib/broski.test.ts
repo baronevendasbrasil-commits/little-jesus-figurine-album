@@ -25,8 +25,12 @@ describe("Donativos Broski", () => {
     expect(canChangeDonationMethod("pending")).toBe(true);
     expect(canChangeDonationMethod("awaiting_payment")).toBe(true);
   });
+  it("permite trocar de método depois de uma criação desfeita pela Broski", () => {
+    expect(canChangeDonationMethod("creating", "payment_failed")).toBe(true);
+  });
   it("não abandona pedidos em criação nem troca pagamentos já concluídos", () => {
     expect(canChangeDonationMethod("creating")).toBe(false);
+    expect(canChangeDonationMethod("creating", "unknown")).toBe(false);
     expect(canChangeDonationMethod("paid")).toBe(false);
     expect(canChangeDonationMethod("refunded")).toBe(false);
     expect(canChangeDonationMethod("failed")).toBe(false);

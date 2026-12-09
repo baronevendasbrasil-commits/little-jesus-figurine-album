@@ -28,13 +28,14 @@ const savedSchema = z.object({
   status: statusSchema,
   multibanco: voucherSchema.nullable(),
   created_at: z.string(),
+  creation_error: z.string().nullable(),
 });
 
 export const readDonation = createServerOnlyFn(async (token: string): Promise<DonationResult> => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const result = await supabaseAdmin
     .from("broski_donations")
-    .select("amount_cents,method,status,multibanco,created_at")
+    .select("amount_cents,method,status,multibanco,created_at,creation_error")
     .eq("access_hash", await hashDonationToken(token))
     .maybeSingle();
   if (result.error !== null || result.data === null) {
@@ -48,6 +49,7 @@ export const readDonation = createServerOnlyFn(async (token: string): Promise<Do
     status: saved.status,
     voucher: saved.multibanco,
     createdAt: saved.created_at,
+    creationError: saved.creation_error,
   };
 });
 
@@ -165,6 +167,7 @@ export const createDonation = createServerOnlyFn(
           message: paymentError(previous.data.creation_error ?? "unknown"),
           retryAfter: remaining,
           retrySame: retryable,
+          creationError: previous.data.creation_error,
         };
       }
       if (Date.now() - Date.parse(previous.data.created_at) > 23 * 60 * 60 * 1000) {
@@ -237,6 +240,7 @@ export const createDonation = createServerOnlyFn(
         message: paymentError(code),
         retryAfter,
         retrySame,
+        creationError: code,
       };
     }
     const parsed = orderSchema.safeParse(json);

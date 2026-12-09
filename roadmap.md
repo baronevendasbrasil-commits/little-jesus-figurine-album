@@ -20,6 +20,7 @@
 - [x] Retirar o campo de outro valor e passar a mostrar 20, 35, 50, 100 (mais escolhido), 200 e 300 euros nessa ordem.
 
 ## Pagamentos Broski
+- [x] Permitir trocar o método após uma criação desfeita pela Broski, sem recarregar a página nem abandonar uma criação incerta; verificado nos dois sentidos, com preservação do pedido anterior e sem novas cobranças.
 - [x] Diagnosticar a recusa `payment_failed`: credencial aceite e pedidos válidos, mas a Broski devolve 402 genérico; permitir repetir o mesmo pedido desfeito com a mesma chave, sem duplicações, e limpar o erro após sucesso.
 - [ ] Confirmar que a Broski voltou a gerar MB WAY e Multibanco: a recusa externa 402 persistiu no teste real de recuperação; se continuar, o titular deve pedir uma verificação da conta ao suporte da Broski.
 - [x] Permitir escolher outro método ao voltar ao donativo, preservando o pedido anterior e evitando abandonar pedidos de criação incerta; verificar ambas as direções no computador e no telemóvel sem cobranças reais.

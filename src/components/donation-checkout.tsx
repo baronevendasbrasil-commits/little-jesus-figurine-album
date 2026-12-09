@@ -211,7 +211,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
     try {
       const saved = await check({ data: { token: previous.token } });
       setDonation(saved);
-      if (!canChangeDonationMethod(saved.status)) {
+      if (!canChangeDonationMethod(saved.status, saved.creationError)) {
         setChangingMethod(false);
         return;
       }
@@ -294,6 +294,9 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
       } else {
         setError(outcome.message);
         setRetryAt(Date.now() + outcome.retryAfter * 1000);
+        if (outcome.creationError !== undefined) {
+          setDonation({ ...donation, creationError: outcome.creationError });
+        }
         if (!outcome.retrySame) {
           sessionStorage.removeItem(storageKey);
           pendingInput.current = null;
@@ -320,7 +323,9 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
 
   const voucher = donation?.voucher ?? null;
   const choosingMethod =
-    changingMethod && donation !== null && canChangeDonationMethod(donation.status);
+    changingMethod &&
+    donation !== null &&
+    canChangeDonationMethod(donation.status, donation.creationError);
   const displayedAmount = choosingMethod ? amount : (donation?.amount ?? amount);
   const selectedTier = tierForAmount(displayedAmount);
   const voucherExpired = voucher !== null && now >= Date.parse(voucher.expires_at);
@@ -343,7 +348,9 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
           <DialogDescription>
             {donation === null || choosingMethod
               ? "Um donativo para apoiar o Guilherme."
-              : donationStatusLabel(donation.status)}
+              : donation.creationError === "payment_failed"
+                ? "Pagamento não iniciado"
+                : donationStatusLabel(donation.status)}
           </DialogDescription>
         </DialogHeader>
         <p className="text-3xl font-bold text-primary">{formatMoney(displayedAmount)}</p>
@@ -355,10 +362,11 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
             {choosingMethod && donation !== null ? (
               <div className="grid gap-2">
                 <p role="status" className="text-xs text-muted-foreground">
-                  O pedido anterior não foi cancelado.{" "}
-                  {donation.method === "mbway"
-                    ? "Para mudar de método, recuse esse pedido na aplicação MB WAY e não o pague."
-                    : "Para mudar de método, não pague a referência Multibanco anterior."}
+                  {donation.creationError === "payment_failed"
+                    ? "A tentativa anterior não gerou pagamento nem efetuou qualquer cobrança. Pode escolher outro método."
+                    : donation.method === "mbway"
+                      ? "O pedido anterior não foi cancelado. Para mudar de método, recuse esse pedido na aplicação MB WAY e não o pague."
+                      : "O pedido anterior não foi cancelado. Para mudar de método, não pague a referência Multibanco anterior."}
                 </p>
                 <Button
                   type="button"
@@ -494,8 +502,9 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
         ) : donation.status === "creating" ? (
           <div className="grid gap-3">
             <p className="text-sm text-muted-foreground">
-              Este pedido está a ser preparado. Recupere o mesmo pedido antes de iniciar outro
-              pagamento.
+              {donation.creationError === "payment_failed"
+                ? "A tentativa anterior não gerou um pagamento. Pode tentar novamente ou escolher outro método."
+                : "Este pedido está a ser preparado. Recupere o mesmo pedido antes de iniciar outro pagamento."}
             </p>
             <Button
               disabled={busy || now < retryAt}
@@ -584,7 +593,9 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
             {error}
           </p>
         )}
-        {donation !== null && canChangeDonationMethod(donation.status) && !choosingMethod ? (
+        {donation !== null &&
+        canChangeDonationMethod(donation.status, donation.creationError) &&
+        !choosingMethod ? (
           <Button
             variant="outline"
             disabled={busy || recovering}

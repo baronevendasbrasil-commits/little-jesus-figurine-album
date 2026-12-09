@@ -139,13 +139,27 @@ export type DonationResult = {
   method: z.infer<typeof methodSchema>;
   voucher: z.infer<typeof voucherSchema> | null;
   createdAt: string;
+  creationError: string | null;
 };
 export type DonationOutcome =
   | { ok: true; donation: DonationResult }
-  | { ok: false; message: string; retryAfter: number; retrySame: boolean };
+  | {
+      ok: false;
+      message: string;
+      retryAfter: number;
+      retrySame: boolean;
+      creationError?: string | null;
+    };
 
-export function canChangeDonationMethod(status: DonationStatus): boolean {
-  return status === "pending" || status === "awaiting_payment";
+export function canChangeDonationMethod(
+  status: DonationStatus,
+  creationError: string | null = null,
+): boolean {
+  return (
+    status === "pending" ||
+    status === "awaiting_payment" ||
+    (status === "creating" && creationError === "payment_failed")
+  );
 }
 
 export function canRetryDonationCreation(code: string, httpStatus: number): boolean {
