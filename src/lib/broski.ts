@@ -148,6 +148,16 @@ export function canChangeDonationMethod(status: DonationStatus): boolean {
   return status === "pending" || status === "awaiting_payment";
 }
 
+export function canRetryDonationCreation(code: string, httpStatus: number): boolean {
+  return (
+    ["payment_failed", "rate_limited", "mbway_pending_for_phone", "mbway_temporarily_blocked"].includes(
+      code,
+    ) ||
+    httpStatus >= 500 ||
+    (httpStatus >= 300 && httpStatus < 400)
+  );
+}
+
 export function matchesOrder(
   order: BroskiOrder,
   cents: number,

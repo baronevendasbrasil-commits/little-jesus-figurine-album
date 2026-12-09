@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   donationSchema,
   buildBroskiPayload,
+  canRetryDonationCreation,
   matchesOrder,
   orderSchema,
   statusSchema,
@@ -69,6 +70,8 @@ function paymentError(code: string): string {
       return "O montante é inferior ao mínimo aceite para este pagamento. Escolha um montante superior.";
     case "rate_limited":
       return "Existem muitos pedidos neste momento. Aguarde antes de tentar novamente.";
+    case "payment_failed":
+      return "Não foi possível iniciar o pagamento. Aguarde alguns instantes e tente novamente.";
     default:
       return "Não foi possível iniciar o pagamento. Verifique os dados ou escolha outro método.";
   }
@@ -153,12 +156,15 @@ export const createDonation = createServerOnlyFn(
         previous.data.retry_until === null
           ? 0
           : Math.max(0, Math.ceil((Date.parse(previous.data.retry_until) - Date.now()) / 1000));
-      if (!previous.data.creation_retryable || remaining > 0) {
+      const retryable =
+        previous.data.creation_retryable ||
+        canRetryDonationCreation(previous.data.creation_error ?? "unknown", 0);
+      if (!retryable || remaining > 0) {
         return {
           ok: false,
           message: paymentError(previous.data.creation_error ?? "unknown"),
           retryAfter: remaining,
-          retrySame: previous.data.creation_retryable,
+          retrySame: retryable,
         };
       }
       if (Date.now() - Date.parse(previous.data.created_at) > 23 * 60 * 60 * 1000) {
@@ -206,13 +212,14 @@ export const createDonation = createServerOnlyFn(
     if (!response.ok) {
       const error = errorSchema.safeParse(json);
       const code = error.success ? error.data.error.code : "unknown";
-      const retrySame =
-        ["rate_limited", "mbway_pending_for_phone", "mbway_temporarily_blocked"].includes(code) ||
-        response.status >= 500 ||
-        (response.status >= 300 && response.status < 400);
+      const retrySame = canRetryDonationCreation(code, response.status);
       const retryAfter = error.success
         ? (error.data.error.retry_after_seconds ??
-          (response.status === 429 ? Math.min(300, 5 * 2 ** attempts) : 0))
+          (response.status === 429
+            ? Math.min(300, 5 * 2 ** attempts)
+            : code === "payment_failed"
+              ? 5
+              : 0))
         : 5;
       const rejected = await supabaseAdmin
         .from("broski_donations")
@@ -252,7 +259,13 @@ export const createDonation = createServerOnlyFn(
     const order = parsed.data;
     const updated = await supabaseAdmin
       .from("broski_donations")
-      .update({ provider_id: order.id, multibanco: order.multibanco ?? null })
+      .update({
+        provider_id: order.id,
+        multibanco: order.multibanco ?? null,
+        creation_error: null,
+        creation_retryable: true,
+        retry_until: null,
+      })
       .eq("access_hash", accessHash);
     if (updated.error !== null) {
       throw new Error(

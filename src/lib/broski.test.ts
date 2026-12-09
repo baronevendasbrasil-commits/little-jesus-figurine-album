@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   donationSchema,
   canChangeDonationMethod,
+  canRetryDonationCreation,
   buildBroskiPayload,
   matchesOrder,
   matchesBroskiEventStatus,
@@ -30,6 +31,13 @@ describe("Donativos Broski", () => {
     expect(canChangeDonationMethod("refunded")).toBe(false);
     expect(canChangeDonationMethod("failed")).toBe(false);
     expect(canChangeDonationMethod("expired")).toBe(false);
+  });
+  it("permite repetir um pedido desfeito pela Broski sem repetir erros de dados", () => {
+    expect(canRetryDonationCreation("payment_failed", 402)).toBe(true);
+    expect(canRetryDonationCreation("rate_limited", 429)).toBe(true);
+    expect(canRetryDonationCreation("mbway_not_active_for_phone", 402)).toBe(false);
+    expect(canRetryDonationCreation("amount_above_limit", 400)).toBe(false);
+    expect(canRetryDonationCreation("unknown", 500)).toBe(true);
   });
   it("envia 10 euros como 1000 cêntimos, EUR, e-mail e URL de checkout", () => {
     const payload = buildBroskiPayload(donationSchema.parse(base), "https://example.invalid/");
