@@ -172,6 +172,17 @@ export function canRetryDonationCreation(code: string, httpStatus: number): bool
   );
 }
 
+export function canReplaceDonationSelection(
+  donation: DonationResult,
+  amount: number,
+  method: DonationInput["method"],
+): boolean {
+  return (
+    canChangeDonationMethod(donation.status, donation.creationError) &&
+    (amount !== donation.amount || method !== donation.method)
+  );
+}
+
 export function matchesOrder(
   order: BroskiOrder,
   cents: number,

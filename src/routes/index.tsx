@@ -394,8 +394,8 @@ function CampaignPage() {
                 <div>
                   <h3>Escolha o valor</h3>
                   <p>
-                    Selecione um dos montantes ou escreva o valor que quiser. Pode contribuir a
-                    partir de 0,01 €.
+                    Escolha 20 €, 35 €, 50 €, 100 €, 200 € ou 300 €. Pode mudar o montante antes
+                    de confirmar o pagamento.
                   </p>
                 </div>
               </li>
@@ -444,10 +444,11 @@ function CampaignPage() {
                 </p>
               </details>
               <details>
-                <summary>Posso escolher qualquer valor?</summary>
+                <summary>Posso mudar o valor do donativo?</summary>
                 <p>
-                  Sim. Pode contribuir a partir de 0,01 € e até 50 000,00 €. Não existe um montante
-                  mínimo: o que puder já ajuda.
+                  Sim. Pode escolher entre 20 €, 35 €, 50 €, 100 €, 200 € e 300 € na janela de
+                  pagamento. Se já tiver um pedido pendente, selecione “Alterar método ou montante”
+                  e pague apenas o novo pedido.
                 </p>
               </details>
               <details>
@@ -545,7 +546,7 @@ function CampaignPage() {
         </Button>
       </div>
       <DonationNotifications list={supporters} />
-      <DonationDialog amount={amount} open={donationOpen} onOpenChange={setDonationOpen} />
+      <DonationDialog amount={amount} onAmountChange={setAmount} open={donationOpen} onOpenChange={setDonationOpen} />
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
         <DialogContent className="max-w-sm rounded-lg w-[calc(100%-32px)]">
           <DialogHeader>

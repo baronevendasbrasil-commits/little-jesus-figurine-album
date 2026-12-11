@@ -11,12 +11,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { donationThankYou, formatMoney, tierForAmount } from "@/lib/campaign";
+import { donationThankYou, donationTiers, formatMoney, tierForAmount } from "@/lib/campaign";
 import { readAttribution } from "@/lib/attribution";
 import { trackConfirmedPurchase, trackInitiateCheckout } from "@/lib/meta-pixel";
 import { canTrack, onConsentChange } from "@/lib/consent";
 import {
   canChangeDonationMethod,
+  canReplaceDonationSelection,
   donationSchema,
   donationStatusLabel,
   normalizePhone,
@@ -31,10 +32,15 @@ import {
 import mbway from "@/assets/mbway.asset.json";
 import multibanco from "@/assets/multibanco.asset.json";
 
-type Props = { amount: number; open: boolean; onOpenChange: (open: boolean) => void };
+type Props = {
+  amount: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onAmountChange: (amount: number) => void;
+};
 const storageKey = "guilherme-broski-donation";
 
-export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElement {
+export function DonationDialog({ amount, open, onOpenChange, onAmountChange }: Props): ReactElement {
   const [method, setMethod] = useState<"mbway" | "multibanco">("mbway");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -97,7 +103,8 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
         .then((saved) => {
           if (active) {
             setDonation(saved);
-            setChangingMethod(canChangeDonationMethod(saved.status));
+            setChangingMethod(false);
+            setMethod(saved.method);
             setRecovering(false);
           }
           return null;
@@ -186,7 +193,12 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
       } else {
         setError(result.message);
         setRetryAt(Date.now() + result.retryAfter * 1000);
-        if (!result.retrySame) {
+        if (result.creationError === "payment_failed") {
+          const saved = await check({ data: { token: input.token } });
+          setDonation(saved);
+          setChangingMethod(false);
+          pendingInput.current = null;
+        } else if (!result.retrySame) {
           pendingInput.current = null;
           if (changingMethod && donation !== null) {
             sessionStorage.setItem(storageKey, donation.token);
@@ -211,7 +223,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
     try {
       const saved = await check({ data: { token: previous.token } });
       setDonation(saved);
-      if (!canChangeDonationMethod(saved.status, saved.creationError)) {
+      if (!canReplaceDonationSelection(saved, input.amount, input.method)) {
         setChangingMethod(false);
         return;
       }
@@ -219,7 +231,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
       await send(input);
     } catch {
       setError(
-        "Não foi possível consultar o pedido anterior. Tente novamente antes de mudar de método.",
+        "Não foi possível consultar o pedido anterior. Tente novamente antes de mudar o método ou o montante.",
       );
     } finally {
       setBusy(false);
@@ -235,7 +247,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
       void send(pendingInput.current);
       return;
     }
-    if (changingMethod && donation !== null && method === donation.method) {
+    if (changingMethod && donation !== null && !canReplaceDonationSelection(donation, amount, method)) {
       return;
     }
     const input: DonationInput = {
@@ -319,6 +331,8 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
     setError("");
     setCopied(false);
     setRetryAt(0);
+    setChangingMethod(false);
+    setRecovering(false);
   }
 
   const voucher = donation?.voucher ?? null;
@@ -363,10 +377,10 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
               <div className="grid gap-2">
                 <p role="status" className="text-xs text-muted-foreground">
                   {donation.creationError === "payment_failed"
-                    ? "A tentativa anterior não gerou pagamento nem efetuou qualquer cobrança. Pode escolher outro método."
+                    ? "A tentativa anterior não gerou pagamento nem efetuou qualquer cobrança. Pode mudar o método e o montante."
                     : donation.method === "mbway"
-                      ? "O pedido anterior não foi cancelado. Para mudar de método, recuse esse pedido na aplicação MB WAY e não o pague."
-                      : "O pedido anterior não foi cancelado. Para mudar de método, não pague a referência Multibanco anterior."}
+                      ? "O pedido anterior não foi cancelado. Antes de mudar o método ou o montante, recuse esse pedido na aplicação MB WAY. Pague apenas o novo pedido."
+                      : "A referência anterior não foi cancelada. Se mudar o método ou o montante, não pague a referência anterior. Pague apenas o novo pedido."}
                 </p>
                 <Button
                   type="button"
@@ -386,6 +400,29 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
               disabled={busy || recovering || pendingInput.current !== null}
               className="grid gap-4"
             >
+              <fieldset className="grid gap-2">
+                <legend className="text-xs font-semibold mb-2">Montante do donativo</legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {donationTiers.map((tier) => (
+                    <Button
+                      key={tier.amount}
+                      type="button"
+                      variant={amount === tier.amount ? "amountSelected" : "amount"}
+                      aria-pressed={amount === tier.amount}
+                      aria-label={`Escolher ${tier.amount} euros`}
+                      onClick={() => {
+                        onAmountChange(tier.amount);
+                        setError("");
+                      }}
+                    >
+                      {formatMoney(tier.amount)}
+                    </Button>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Pode mudar o montante e escolher novamente o método de pagamento antes de confirmar.
+                </p>
+              </fieldset>
               <label className="grid gap-1.5 text-xs font-semibold">
                 Nome
                 <Input
@@ -483,7 +520,8 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
                 recovering ||
                 !ready ||
                 now < retryAt ||
-                (choosingMethod && pendingInput.current === null && method === donation?.method)
+                (choosingMethod && pendingInput.current === null && donation !== null &&
+                  !canReplaceDonationSelection(donation, amount, method))
               }
             >
               {busy ? <LoaderCircle className="animate-spin" /> : <ArrowRight />}
@@ -503,7 +541,7 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
           <div className="grid gap-3">
             <p className="text-sm text-muted-foreground">
               {donation.creationError === "payment_failed"
-                ? "A tentativa anterior não gerou um pagamento. Pode tentar novamente ou escolher outro método."
+                ? "A tentativa anterior não gerou um pagamento. Pode tentar novamente ou mudar o método e o montante."
                 : "Este pedido está a ser preparado. Recupere o mesmo pedido antes de iniciar outro pagamento."}
             </p>
             <Button
@@ -600,13 +638,15 @@ export function DonationDialog({ amount, open, onOpenChange }: Props): ReactElem
             variant="outline"
             disabled={busy || recovering}
             onClick={() => {
-              setMethod(donation.method === "mbway" ? "multibanco" : "mbway");
+              setMethod(donation.method);
+              onAmountChange(donation.amount);
               setChangingMethod(true);
+              pendingInput.current = null;
               setError("");
               setRetryAt(0);
             }}
           >
-            <RefreshCw size={16} /> Alterar método de pagamento
+            <RefreshCw size={16} /> Alterar método ou montante
           </Button>
         ) : null}
         {donation !== null && (timedOut || terminal || voucherExpired) ? (

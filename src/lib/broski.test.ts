@@ -3,6 +3,7 @@ import {
   donationSchema,
   canChangeDonationMethod,
   canRetryDonationCreation,
+  canReplaceDonationSelection,
   buildBroskiPayload,
   matchesOrder,
   matchesBroskiEventStatus,
@@ -19,8 +20,28 @@ const base = {
   method: "multibanco",
 };
 const mbway = { ...base, method: "mbway", phone: "912345678" };
+const pendingDonation = {
+  token: base.token,
+  amount: 100,
+  method: donationSchema.parse(base).method,
+  status: orderSchema.shape.status.parse("awaiting_payment"),
+  voucher: null,
+  createdAt: "2026-12-11T01:25:22Z",
+  creationError: null,
+};
 
 describe("Donativos Broski", () => {
+  it("permite mudar de 100 para 20 euros mantendo Multibanco, sem repetir a mesma seleção", () => {
+    expect(canReplaceDonationSelection(pendingDonation, 20, "multibanco")).toBe(true);
+    expect(canReplaceDonationSelection(pendingDonation, 100, "multibanco")).toBe(false);
+  });
+  it("permite trocar de Multibanco para MB WAY mantendo 100 euros", () => {
+    expect(canReplaceDonationSelection(pendingDonation, 100, "mbway")).toBe(true);
+  });
+  it("não muda montante nem método de um pedido incerto ou pago", () => {
+    expect(canReplaceDonationSelection({ ...pendingDonation, status: "creating" }, 35, "mbway")).toBe(false);
+    expect(canReplaceDonationSelection({ ...pendingDonation, status: "paid" }, 50, "mbway")).toBe(false);
+  });
   it("permite trocar MB WAY pendente ou referência Multibanco por outro método", () => {
     expect(canChangeDonationMethod("pending")).toBe(true);
     expect(canChangeDonationMethod("awaiting_payment")).toBe(true);
