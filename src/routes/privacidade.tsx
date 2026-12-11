@@ -62,16 +62,17 @@ function PrivacyPage() {
           consentimento não torna estes dados elegíveis para envio à Meta.
         </p>
         <p>
-          Na primeira visita, apresentamos um aviso a todas as pessoas. A Utmify, a captura de
+          O site abre diretamente, sem apresentar um aviso à entrada. A Utmify, a captura de
           parâmetros de origem e os identificadores de clique ficam bloqueados até que autorize
-          especificamente a publicidade. Aceitar a análise não autoriza a publicidade.
-          Também respeitamos o sinal Global Privacy Control do navegador e as recusas anteriores.
+          especificamente a publicidade nas definições. Aceitar a análise não autoriza a
+          publicidade. Também respeitamos o sinal Global Privacy Control do navegador e as recusas
+          anteriores.
         </p>
         <p>
           Pode aceitar, recusar ou alterar cada finalidade em “Definições de cookies”, disponível
           no rodapé de todas as páginas. Ao retirar a autorização, a página volta a carregar para
           interromper os scripts; isto não interfere na escolha do montante nem no pagamento. A
-          escolha fica guardada neste navegador com a data e a versão do aviso apresentado. O
+          escolha fica guardada neste navegador com a data e a versão da informação apresentada. O
           alojamento também utiliza um cookie necessário para manter a versão da página durante a
           visita.
         </p>

@@ -3,10 +3,7 @@ import type { ReactElement } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { needsAnswer, onConsentChange, readChoice, saveChoices } from "@/lib/consent";
-import type { Purpose } from "@/lib/consent";
-
-const purposes: Array<Purpose> = ["analytics", "advertising"];
+import { onConsentChange, readChoice, saveChoices } from "@/lib/consent";
 
 function globalPrivacyControl(): boolean {
   return "globalPrivacyControl" in navigator && navigator.globalPrivacyControl === true;
@@ -23,19 +20,6 @@ export function CookieConsent(): ReactElement {
   const policyOpen = pathname === "/privacidade";
   const blocking = open && !policyOpen;
   const privacySignal = globalPrivacyControl();
-
-  useEffect(() => {
-    let active = true;
-    void needsAnswer(purposes).then((needed) => {
-      if (active && needed) {
-        setOpen(true);
-      }
-      return null;
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     return onConsentChange(() => {

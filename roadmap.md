@@ -12,7 +12,7 @@
 - [x] Mostrar quanto falta para o objetivo e repetir o valor escolhido no botão de donativo.
 - [x] Explicar o processo em três passos e responder às dúvidas mais frequentes.
 - [x] Acrescentar partilha por Facebook e por e-mail além do WhatsApp.
-- [x] Mostrar banner de cookies a todos os visitantes, com escolhas separadas, preferência persistente e definições acessíveis em todas as páginas.
+- [x] Abrir o site diretamente, sem banner automático de cookies; manter escolhas separadas e definições discretas no rodapé de todas as páginas.
 - [x] Bloquear Utmify, UTMs e identificadores antes da escolha; carregar a Utmify só após aceitação explícita e manter tudo desativado após recusa ou retirada.
 - [x] Conservar os cinco parâmetros UTM durante a navegação e associá-los ao registo privado do donativo.
 - [x] Manter o Pixel e a API de Conversões da Meta desativados porque a campanha revela contexto de saúde infantil; o consentimento não altera esta restrição.

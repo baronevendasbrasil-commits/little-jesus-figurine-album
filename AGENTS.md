@@ -65,7 +65,7 @@ them unused.
 
 ## Advertising
 
-- Ask every visitor for separate analytics and advertising consent before loading attribution tags or capturing identifiers; honor Global Privacy Control, persistent choices and withdrawal without blocking donations.
+- Let visitors enter directly without an automatic cookie banner; keep discreet cookie settings in the footer for separate analytics and advertising choices. Load attribution tags or capture identifiers only after explicit consent, honor Global Privacy Control, persistent choices and withdrawal, and never block donations.
 - Report only Broski-confirmed paid donations to Utmify when advertising was permitted at donation time, and keep delivery receipts to prevent duplicates; keep Meta Pixel and CAPI disabled because the campaign reveals a child's health context, which consent does not make eligible.
 
 ## Broski payments
